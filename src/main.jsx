@@ -88,6 +88,21 @@ function Ember(){
     </div>
   </section>;
 }
+function Proven(){
+  return <section id="proven" className="signalguard-section section-shell" aria-labelledby="proven-title">
+    <div className="signalguard-heading">
+      <h2 id="proven-title">Proven<span>.</span></h2>
+      <p>AI research · SearchHack</p>
+      <a className="inline-link" href="https://www.linkedin.com/feed/update/urn:li:activity:7527571580680331264/" target="_blank" rel="noreferrer">SearchHack recap on LinkedIn <Icon name="external" size={17}/></a>
+    </div>
+    <div className="signalguard-story">
+      <p className="project-lead">Company research with sources you can check.</p>
+      <p>I built Proven with Aarav Mishra and Rishith Chennupati at SearchHack. It checks claims a company makes about itself against independent sources and cites the passages behind its findings.</p>
+      <p>Telem routes searches across providers, Tavily retrieves the source material, and Claude drafts the research memo.</p>
+      <p className="project-status">Top 10 at SearchHack · Only high school team</p>
+    </div>
+  </section>;
+}
 function SignalGuard(){
   return <section className="signalguard-section section-shell" aria-labelledby="signalguard-title">
     <div className="signalguard-heading"><h2 id="signalguard-title">SignalGuard<span>.</span></h2><p>Machine learning · October–November 2026</p><a className="inline-link" href={LINKEDIN+'details/projects/'} target="_blank" rel="noreferrer">Project on LinkedIn <Icon name="external" size={17}/></a></div>
@@ -156,12 +171,13 @@ function App(){
       <section className="hero section-shell"><div className="hero-main"><div className="hero-copy"><h1>Mario Lin<span className="hero-period">.</span></h1><p className="hero-statement">A student exploring<br/>how things work.</p><p>I’m at Leland High School in San Jose. I explore robotics and machine learning, and I’m a co-founder of Almaden Hacks.</p><div className="hero-actions"><a href="#work" className="button-primary">Explore Auquara <Icon name="arrow" size={18}/></a><a href="#about" className="text-button">What I’m up to <Icon name="down" size={16}/></a></div></div><div className="hero-art"><BrainObject motion={motion}/><div className="art-caption"><span>Interactive brain puzzle. Drag to rotate.</span><button className="motion-control" onClick={()=>setMotion(v=>!v)} aria-label={motion?'Pause animations':'Play animations'} aria-pressed={motion}><Icon name={motion?'pause':'play'} size={14}/></button></div></div></div><div className="hero-foot"><span>Leland High School <span className="foot-dot"/> Grade 9</span><a href="#almaden">Co-founder of Almaden Hacks <Icon name="down" size={14}/></a></div></section>
       <Project motion={motion}/>
       <Ember/>
+      <Proven/>
       <SignalGuard/>
       <Weave/>
       <AlmadenHacks/>
       <Interests/>
       <section className="about-section" id="about"><div className="section-shell"><div className="about-heading"><h2>Beyond the build.</h2><p>A few other things I spend my time on.</p></div><div className="about-stories"><article><h3>ACDS Cougar Shootout</h3><p>Second place among more than 10 teams at Almaden Country Day School’s annual tournament in January 2026.</p><a className="story-source" href={LINKEDIN+'details/honors/'} target="_blank" rel="noreferrer">Tournament result <Icon name="external" size={14}/></a></article><article><h3>Helping others learn</h3><p>I volunteer as a tutor with Breakthrough Silicon Valley. My current term runs from October to December 2026.</p><a className="story-source" href={LINKEDIN+'details/volunteering-experiences/'} target="_blank" rel="noreferrer">Volunteer experience <Icon name="external" size={14}/></a></article></div></div></section>
-      <section id="journey" className="journey-section section-shell"><div className="journey-heading"><h2>Where I’m learning.</h2><p>At school, on a team, and through the things I make.</p></div><div className="education-records"><ol className="timeline"><li><div className="timeline-date">Aug 2026—Present<span>Grade 9</span></div><div className="timeline-content"><h3>Leland High School <span className="current-label">Now</span></h3><p>FRC Robotics 604 · Leland Hackathon Club · Key Club</p><span>Exploring engineering and hardware.</span></div></li></ol><section className="language-summary" aria-labelledby="languages-title"><h3 id="languages-title">Languages</h3><dl className="interest-facts"><div><dt>Chinese & English</dt><dd>Native or bilingual proficiency</dd></div><div><dt>Spanish</dt><dd>Limited working proficiency</dd></div></dl><a className="inline-link" href={LINKEDIN+'details/languages/'} target="_blank" rel="noreferrer">Languages on LinkedIn <Icon name="external" size={16}/></a></section></div></section>
+      <section id="journey" className="journey-section section-shell"><div className="journey-heading"><h2>Where I’m learning.</h2><p>At school, on a team, and through the things I make.</p></div><div className="education-records"><ol className="timeline"><li><div className="timeline-date">Aug 2026—Present<span>Grade 9</span></div><div className="timeline-content"><h3>Leland High School <span className="current-label">Now</span></h3><p>FRC Robotics 604 · Leland Hackathon Club (co-lead) · Key Club</p><span>Exploring engineering and hardware.</span></div></li></ol><section className="language-summary" aria-labelledby="languages-title"><h3 id="languages-title">Languages</h3><dl className="interest-facts"><div><dt>Chinese & English</dt><dd>Native or bilingual proficiency</dd></div><div><dt>Spanish</dt><dd>Limited working proficiency</dd></div></dl><a className="inline-link" href={LINKEDIN+'details/languages/'} target="_blank" rel="noreferrer">Languages on LinkedIn <Icon name="external" size={16}/></a></section></div></section>
       <section className="contact-section"><div className="section-shell contact-inner"><div className="contact-monogram" aria-hidden="true">m<span>l.</span></div><h2>Let’s make something.</h2><p>Have a project in mind, or want to talk about<br className="desktop-break"/> Almaden Hacks? Find me on LinkedIn.</p><a className="linkedin-connect" href={LINKEDIN} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <Icon name="external" size={18}/></a></div></section>
     </main><footer className="site-footer section-shell"><div className="footer-top"><a href="#" className="wordmark">Mario Lin<span className="wordmark-dot"/></a><span>Leland student · Almaden Hacks co-founder.</span><a href="#" className="back-top">Back to top <Icon name="down" size={14}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Mario Lin</span><div><a href={SOURCE} target="_blank" rel="noreferrer">GitHub <Icon name="external" size={12}/></a><button onClick={()=>setMotion(v=>!v)} aria-pressed={motion}>Animations {motion?'on':'off'}</button></div></div></footer>
   </>;
