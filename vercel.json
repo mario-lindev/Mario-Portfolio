@@ -2,16 +2,19 @@
   "framework": "vite",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "host",
-          "value": "resume.mariolin.com"
+          "value": "resume\\.mariolin\\.com"
         }
       ],
-      "destination": "/resume/index.html"
+      "dest": "/resume/index.html"
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }
