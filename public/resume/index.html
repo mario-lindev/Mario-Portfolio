@@ -7,29 +7,54 @@
 <link rel="canonical" href="https://resume.mariolin.com/">
 <title>Mario Lin | Résumé</title>
 <style>
+@font-face {
+  font-family: Inter;
+  src: url('../fonts/inter-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: #f1f4f8; color: #202530; font: 14px/1.4 Arial, sans-serif; }
-a { color: #244b79; text-underline-offset: .15em; }
-a:focus-visible { outline: 2px solid #244b79; outline-offset: 3px; }
-nav { max-width: 816px; margin: 0 auto; padding: 12px 20px; display: flex; justify-content: space-between; }
-nav a { padding: 8px 0; }
-main { max-width: 816px; margin: 0 auto 30px; padding: 44px 56px; background: white; }
-h1 { margin: 0; color: #1b365b; font: bold 36px/1.12 Georgia, serif; }
-.contacts { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 5px; color: #4b5566; font-size: .92em; }
-h2 { margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #dbe0e7; color: #1b365b; font-size: .85em; letter-spacing: .13em; text-transform: uppercase; }
+:root { --ink: #182423; --muted: #52605e; --accent: #205c52; --line: #cedbd7; }
+body { margin: 0; background: #eef2f0; color: var(--ink); font: 14px/1.55 Inter, Arial, sans-serif; }
+a { color: var(--accent); text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+nav { width: min(100% - 32px, 1000px); margin: 14px auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+nav a { padding: 8px 0; font-weight: 600; }
+nav a[download] { padding: 8px 15px; background: var(--accent); color: white; border-radius: 5px; text-decoration: none; }
+main { width: min(100% - 32px, 1000px); margin: 0 auto 36px; padding: 42px 48px 48px; background: white; border-top: 5px solid var(--accent); }
+header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 24px; }
+h1 { margin: 0; font-size: clamp(2.75rem, 8vw, 4.75rem); font-weight: 730; letter-spacing: -.045em; line-height: 1.02; }
+.contacts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 13px; color: var(--muted); font-size: .88em; }
+.resume-columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; }
+.projects { border-left: 1px solid var(--line); padding-left: 32px; }
+section + section { margin-top: 22px; }
+h2 { margin: 0 0 9px; color: var(--accent); font-size: .81em; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 p, ul { margin: 0; }
-p + p { margin-top: 3px; }
+p + p { margin-top: 5px; }
 ul { padding-left: 17px; }
-.dated { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
-.date, .qualifier { color: #4b5566; }
-.entry + .entry { margin-top: 4px; }
-@media (max-width: 580px) { main { padding: 24px 20px; } h1 { font-size: 32px; } }
-@page { size: Letter; margin: .48in .56in; }
+li + li { margin-top: 4px; }
+.dated { display: flex; flex-direction: column; gap: 1px; }
+.date, .qualifier { color: var(--muted); }
+.date { font-size: .85em; }
+.entry + .entry { margin-top: 10px; }
+.projects section > p + p { margin-top: 12px; }
+@media (max-width: 680px) {
+  main { padding: 24px 20px 30px; }
+  .resume-columns { grid-template-columns: 1fr; row-gap: 22px; }
+  .projects { padding: 0; border: 0; }
+}
+@page { size: Letter; margin: .45in .48in; }
 @media print {
-  body { background: white; color: #151922; font-size: 9.5pt; line-height: 1.25; }
-  main { max-width: none; padding: 0; margin: 0; }
-  h1 { font-size: 26pt; }
-  h2 { margin-top: 8px; break-after: avoid; }
+  body { background: white; font-size: 9.25pt; line-height: 1.31; }
+  main { width: 100%; margin: 0; padding: 0; border: 0; }
+  header { margin-bottom: 14px; padding-bottom: 10px; }
+  h1 { font-size: 34pt; }
+  .contacts { margin-top: 6px; }
+  .resume-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 18px; }
+  .projects { padding-left: 18px; border-left: 1px solid var(--line); }
+  section + section { margin-top: 14px; }
+  .projects section > p + p { margin-top: 7px; }
+  h2 { margin-bottom: 5px; break-after: avoid; }
   p, li, .entry { break-inside: avoid; }
   nav { display: none; }
   a { text-decoration: none; }
@@ -43,6 +68,8 @@ ul { padding-left: 17px; }
 <h1>Mario Lin</h1>
 <div class="contacts"><span>San Jose, CA</span><a href="https://www.mariolin.com/">mariolin.com</a><a href="https://github.com/mario-lindev">GitHub</a><a href="https://www.linkedin.com/in/mario-lin7/">LinkedIn</a><a href="https://devpost.com/lhsmario-lin2030">Devpost</a></div>
 </header>
+<div class="resume-columns">
+<div>
 <section><h2>Education</h2>
 <p class="dated"><strong>Leland High School, San Jose, CA</strong><span class="date">2026–Present</span></p>
 <p>Co-lead, Leland Hackathon Club · FRC Robotics Team 604 · Key Club</p></section>
@@ -53,10 +80,17 @@ ul { padding-left: 17px; }
 </section>
 <section><h2>Awards &amp; Recognition</h2>
 <ul><li><strong>3× hackathon winner</strong></li>
+<li><strong>Winner, Evo Hacks</strong></li>
 <li><strong>Top 10, SearchHack</strong> · Built Proven on the only high school team at the event hosted by Telem AI and sponsored by Tavily (2026).</li>
 <li><strong>Excellence in Systems Integration, Future City Competition</strong> · Auquara (2025).</li>
 <li><strong>Second place, ACDS Cougar Shootout</strong> · Finished second among more than 10 teams (2026).</li></ul>
 </section>
+<section><h2>Skills</h2>
+<p><strong>Software:</strong> Python, TypeScript, React, Next.js, Node.js, Three.js, FFmpeg, GeoJSON</p>
+<p><strong>AI &amp; robotics:</strong> Voice agents, LLM orchestration, acoustic anomaly detection, remote sensing, sensor fusion, embedded systems, CAD and control systems</p>
+</section>
+</div>
+<div class="projects">
 <section><h2>Hardware &amp; Design Projects</h2>
 <p><strong><a href="https://devpost.com/software/hound-hbuxap">HOUND</a></strong> <span class="qualifier">· Search and rescue prototype</span> — Co-built a prototype that explores combining Wi-Fi channel measurements, radar, and thermal sensing. The rover uses ESP32, Arduino, and Raspberry Pi. The Three.js console visualizes simulated missions.</p>
 <p><strong><a href="https://github.com/mario-lindev/capstan-biped">Capstan-Biped</a></strong> <span class="qualifier">· Cable-driven robot design</span> — Designed a lightweight biped concept and used a Python simulation to explore proportional-derivative control of one cable-driven joint.</p>
@@ -70,10 +104,8 @@ ul { padding-left: 17px; }
 <p><strong><a href="https://github.com/mario-lindev/switchyard">Switchyard</a></strong> <span class="qualifier">· Feature flag rehearsals</span> — Built a TypeScript and React workbench that uses Flagsmith and simulated traffic to compare rollouts with and without guardrails.</p>
 <p><strong>Weave</strong> <span class="qualifier">· Video production</span> — Developed a workflow with five Claude Code agents for the Flip the Switch Hackathon, using Node.js and FFmpeg.</p>
 </section>
-<section><h2>Skills</h2>
-<p><strong>Software:</strong> Python, TypeScript, React, Next.js, Node.js, Three.js, FFmpeg, GeoJSON</p>
-<p><strong>AI &amp; robotics:</strong> Voice agents, LLM orchestration, acoustic anomaly detection, remote sensing, sensor fusion, embedded systems, CAD and control systems</p>
-</section>
+</div>
+</div>
 </main>
 </body>
 </html>
