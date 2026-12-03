@@ -1,1 +1,17 @@
-{"framework":"vite","buildCommand":"pnpm build","outputDirectory":"dist"}
+{
+  "framework": "vite",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "resume.mariolin.com"
+        }
+      ],
+      "destination": "/resume/index.html"
+    }
+  ]
+}

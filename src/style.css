@@ -901,3 +901,12 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
  .project-switchyard .signalguard-story { grid-template-columns:minmax(0,1fr) minmax(220px,.8fr); }
  .project-switchyard .project-image { width:min(100%,260px); }
 }
+
+.resume-link {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 44px;
+  color: var(--blue);
+}
+.resume-link:hover { color: var(--ink); }

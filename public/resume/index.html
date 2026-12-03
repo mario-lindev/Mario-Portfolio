@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mario Lin’s résumé, covering search, robotics, applied AI, and hackathon projects.">
+<link rel="canonical" href="https://resume.mariolin.com/">
+<title>Mario Lin | Résumé</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f1f4f8; color: #202530; font: 14px/1.4 Arial, sans-serif; }
+a { color: #244b79; text-underline-offset: .15em; }
+a:focus-visible { outline: 2px solid #244b79; outline-offset: 3px; }
+nav { max-width: 816px; margin: 0 auto; padding: 12px 20px; display: flex; justify-content: space-between; }
+nav a { padding: 8px 0; }
+main { max-width: 816px; margin: 0 auto 30px; padding: 44px 56px; background: white; }
+h1 { margin: 0; color: #1b365b; font: bold 36px/1.12 Georgia, serif; }
+.contacts { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 5px; color: #4b5566; font-size: .92em; }
+h2 { margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #dbe0e7; color: #1b365b; font-size: .85em; letter-spacing: .13em; text-transform: uppercase; }
+p, ul { margin: 0; }
+p + p { margin-top: 3px; }
+ul { padding-left: 17px; }
+.dated { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
+.date, .qualifier { color: #4b5566; }
+.entry + .entry { margin-top: 4px; }
+@media (max-width: 580px) { main { padding: 24px 20px; } h1 { font-size: 32px; } }
+@page { size: Letter; margin: .48in .56in; }
+@media print {
+  body { background: white; color: #151922; font-size: 9.5pt; line-height: 1.25; }
+  main { max-width: none; padding: 0; margin: 0; }
+  h1 { font-size: 26pt; }
+  h2 { margin-top: 8px; break-after: avoid; }
+  p, li, .entry { break-inside: avoid; }
+  nav { display: none; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Résumé actions"><a href="https://www.mariolin.com/">Portfolio</a><a href="/resume/Mario-Lin-Resume.pdf" download>Download PDF</a></nav>
+<main>
+<header>
+<h1>Mario Lin</h1>
+<div class="contacts"><span>San Jose, CA</span><a href="https://www.mariolin.com/">mariolin.com</a><a href="https://github.com/mario-lindev">GitHub</a><a href="https://www.linkedin.com/in/mario-lin7/">LinkedIn</a><a href="https://devpost.com/lhsmario-lin2030">Devpost</a></div>
+</header>
+<section><h2>Education</h2>
+<p class="dated"><strong>Leland High School, San Jose, CA</strong><span class="date">2026–Present</span></p>
+<p>Co-lead, Leland Hackathon Club · FRC Robotics Team 604 · Key Club</p></section>
+<section><h2>Experience</h2>
+<div class="entry"><p class="dated"><strong>Intern, Telem AI</strong><span class="date">Nov 2026–Present</span></p><p>Working to rethink how people search, with a focus on search and web design.</p></div>
+<div class="entry"><p class="dated"><strong>Co-founder, <a href="https://www.almadenhacks.com/">Almaden Hacks</a></strong><span class="date">Sep 2026–Present</span></p><p>Co-organize a student-led hackathon in San Jose. Designed and built the event website and help coordinate sponsors and the organizing team.</p></div>
+<div class="entry"><p class="dated"><strong>Volunteer Tutor, Breakthrough Silicon Valley</strong><span class="date">Oct–Dec 2026</span></p></div>
+</section>
+<section><h2>Awards &amp; Recognition</h2>
+<ul><li><strong>3× hackathon winner</strong></li>
+<li><strong>Top 10, SearchHack</strong> · Built Proven on the only high school team at the event hosted by Telem AI and sponsored by Tavily (2026).</li>
+<li><strong>Excellence in Systems Integration, Future City Competition</strong> · Auquara (2025).</li>
+<li><strong>Second place, ACDS Cougar Shootout</strong> · Finished second among more than 10 teams (2026).</li></ul>
+</section>
+<section><h2>Hardware &amp; Design Projects</h2>
+<p><strong><a href="https://devpost.com/software/hound-hbuxap">HOUND</a></strong> <span class="qualifier">· Search and rescue prototype</span> — Co-built a prototype that explores combining Wi-Fi channel measurements, radar, and thermal sensing. The rover uses ESP32, Arduino, and Raspberry Pi. The Three.js console visualizes simulated missions.</p>
+<p><strong><a href="https://github.com/mario-lindev/capstan-biped">Capstan-Biped</a></strong> <span class="qualifier">· Cable-driven robot design</span> — Designed a lightweight biped concept and used a Python simulation to explore proportional-derivative control of one cable-driven joint.</p>
+<p><strong><a href="https://www.mariolin.com/#projects">Auquara</a></strong> <span class="qualifier">· Future City</span> — Designed a prototype city around how urban systems work together. The interactive model uses Three.js and is available as GLB and editable OpenSCAD.</p>
+</section>
+<section><h2>Software Projects</h2>
+<p><strong>ElevenLabs voice agent</strong> — Built a conversational voice agent using ElevenLabs for spoken interaction.</p>
+<p><strong><a href="https://github.com/mario-lindev/proven">Proven</a></strong> <span class="qualifier">· AI due diligence</span> — Worked on product, interface, the Chrome extension, and the demo. The Next.js platform uses Tavily and Claude to check company claims against independent sources.</p>
+<p><strong>Ember</strong> <span class="qualifier">· Wildfire modeling</span> — Built Python models that combine satellite observations and historical fire records to estimate seven-day discovery and 24-hour spread. Exports GeoJSON and was tested on synthetic data.</p>
+<p><strong><a href="https://github.com/mario-lindev/SignalGuard">SignalGuard</a></strong> <span class="qualifier">· Acoustic anomaly detection</span> — Built a Python prototype that uses phone recordings to learn a pump’s baseline sound and flag deviations. Stores maintenance history in SQLite.</p>
+<p><strong><a href="https://github.com/mario-lindev/switchyard">Switchyard</a></strong> <span class="qualifier">· Feature flag rehearsals</span> — Built a TypeScript and React workbench that uses Flagsmith and simulated traffic to compare rollouts with and without guardrails.</p>
+<p><strong>Weave</strong> <span class="qualifier">· Video production</span> — Developed a workflow with five Claude Code agents for the Flip the Switch Hackathon, using Node.js and FFmpeg.</p>
+</section>
+<section><h2>Skills</h2>
+<p><strong>Software:</strong> Python, TypeScript, React, Next.js, Node.js, Three.js, FFmpeg, GeoJSON</p>
+<p><strong>AI &amp; robotics:</strong> Voice agents, LLM orchestration, acoustic anomaly detection, remote sensing, sensor fusion, embedded systems, CAD and control systems</p>
+</section>
+</main>
+</body>
+</html>
