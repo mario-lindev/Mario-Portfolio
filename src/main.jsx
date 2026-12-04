@@ -164,7 +164,7 @@ function MusicButton(){
 }
 function useAppearance(){
   const [theme,setTheme]=useState(()=>document.documentElement.dataset.theme||'light');
-  useEffect(()=>{document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#111216':'#ffffff');try{localStorage.setItem('mario-appearance',theme);}catch{}},[theme]);
+  useEffect(()=>{document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#111216':'#ffffff');try{localStorage.setItem('mario-appearance-v2',theme);}catch{}},[theme]);
   return [theme,()=>setTheme(v=>v==='dark'?'light':'dark')];
 }
 const projectList = [

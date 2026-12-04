@@ -1,11 +1,11 @@
 /* Warm paper, restrained typography, and color carried by the projects. */
 :root:has(.portfolio) {
-  --page: #faf7f0;
-  --surface: #f0ebe1;
-  --ink: #25211d;
-  --secondary: #625a50;
-  --line: #ded5c7;
-  --blue: #23584b;
+  --page: #ffffff;
+  --surface: #f5f5f5;
+  --ink: #191919;
+  --secondary: #6c6865;
+  --line: #e6e5e3;
+  --blue: #12608d;
   --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   color: var(--ink);
   background: var(--page);
@@ -117,3 +117,15 @@ html[data-theme="dark"]:has(.portfolio) {
   .cover-name { font-size: .96rem; }
   .cover-name svg { display: none; }
 }
+
+/* A consistent editorial type system throughout the portfolio. */
+.portfolio { font-family: Inter, sans-serif; }
+.portfolio :is(.header-inner, button, a, p, small, dt, dd, .stage-header, .stage-footer, .timeline-date, .project-status, .motif-caption, .hound-gallery-head) { font-family: Inter, sans-serif; }
+.portfolio :is(h1, h2, h3, h4, .project-lead, .cover-name, .wordmark) { font-family: var(--display); }
+.portfolio .explorer-panel .signalguard-heading h2 { font-family: var(--display); }
+.portfolio .hero h1 { letter-spacing: -.04em; }
+.portfolio .cover-proven { --cover: #e75a18; --cover-ink: #fffaf0; }
+.portfolio .cover-hound { --cover: #078bca; --cover-ink: #fff; }
+.portfolio .cover-switchyard { --cover: #42e890; --cover-ink: #123821; }
+.portfolio .explorer-panel { --project-mark: var(--line); }
+html[data-theme="light"] .portfolio .hero .button-primary { background:#191919; border-color:#191919; color:white; }
