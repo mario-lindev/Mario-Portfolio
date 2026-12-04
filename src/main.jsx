@@ -203,22 +203,42 @@ function ProjectCovers({motion, onSelect}){
   </div>;
 }
 
-const projectVisuals = {
-  hound: {tag:'Robotics / Search & rescue', title:'Find the signal.', image:'/images/projects/hound-mission.jpg', note:'HOUND Command · simulated mission'},
-  capstan: {tag:'Robotics / Motion', title:'Built to move.', note:'Cable-driven biped concept'},
-  proven: {tag:'Research / AI', title:'Follow the evidence.', image:'/images/projects/proven.png', note:'A research tool for company claims'},
-  switchyard: {tag:'Infrastructure / Simulation', title:'Rehearse the release.', image:'/images/projects/switchyard.jpg', note:'A safe place to test a rollout'},
-  work: {tag:'Design / Systems', title:'A city as a system.', note:'Future City Competition'},
-  ember: {tag:'Earth / Machine learning', title:'Read the landscape.', image:'/images/projects/ember-atmosphere.png', note:'Wildfire modeling · conceptual imagery'},
-  signalguard: {tag:'Sound / Machine learning', title:'Listen for change.', note:'Acoustic monitoring prototype'},
-  weave: {tag:'Film / Multi-agent AI', title:'Make the cut.', note:'An AI-assisted video workflow'}
+const exhibitThemes = {
+  hound: ['#0b202c', '#68dafb', 'Move scan radius'],
+  capstan: ['#25232a', '#e7b8f5', 'Adjust transmission traces'],
+  proven: ['#282316', '#f3ce72', 'Adjust evidence grid'],
+  switchyard: ['#182917', '#b8ee80', 'Adjust traffic pulses'],
+  work: ['#10302c', '#75e6c5', 'Adjust map contours'],
+  ember: ['#2c1713', '#ff7845', 'Adjust ember intensity'],
+  signalguard: ['#112535', '#83dcff', 'Adjust waveform intensity'],
+  weave: ['#271833', '#daabff', 'Adjust timeline intensity'],
 };
-function ProjectVisual({id}){
-  const project = projectVisuals[id];
-  return <div className={'project-visual-story visual-'+id}>
-    {project.image && <img src={project.image} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true;}}/>}
-    <div className="visual-atmosphere" aria-hidden="true"><i/><i/><i/><i/></div><div className="visual-overlay" aria-hidden="true"/>
-    <div className="visual-copy"><span>{project.tag}</span><strong>{project.title}</strong><small>{project.note}</small></div>
+
+const ProjectEnvironment = lazy(() => import('./ProjectEnvironment.jsx'));
+
+function ProjectExhibit({id, motion, children}){
+  const [background, accent, label] = exhibitThemes[id];
+  const settings = useRef({x:.75,y:.62,intensity:.55});
+  function moveProbe(event){
+    if (event.target.closest('button,a,input,canvas')) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    settings.current.x = (event.clientX-bounds.left)/bounds.width;
+    settings.current.y = 1-(event.clientY-bounds.top)/bounds.height;
+    settings.current.render?.();
+  }
+  return <div className="project-exhibit" style={{'--exhibit-bg':background,'--exhibit-accent':accent}}
+    onPointerMove={moveProbe} onPointerDown={moveProbe}>
+    <Suspense fallback={null}>
+      <ProjectEnvironment mode={Object.keys(exhibitThemes).indexOf(id)} accent={accent} motion={motion} settings={settings}/>
+    </Suspense>
+    <div className="exhibit-content">{children}</div>
+    <label className="exhibit-control">
+      <span>{label}<small>Interactive illustration · drag the slider or move across the pane</small></span>
+      <input type="range" min="0" max="100" defaultValue="55" onChange={event=>{
+        settings.current.intensity=Number(event.target.value)/100;
+        settings.current.render?.();
+      }}/>
+    </label>
   </div>;
 }
 
@@ -248,12 +268,13 @@ function ProjectExplorer({motion, selected, onSelect}){
           <m.div key={selected} className={'explorer-panel project-'+selected}
             initial={motion ? {opacity: 0, y: 9} : false}
             animate={{opacity: 1, y: 0}} exit={{opacity: motion ? 0 : 1}} transition={transition}>
-            <ProjectVisual id={selected}/>
+            <ProjectExhibit id={selected} motion={motion}>
             {['hound','capstan','proven','switchyard'].includes(selected) && <RecentProjects selected={selected}/>}
             {selected === 'work' && <Project motion={motion}/>}
             {selected === 'ember' && <Ember/>}
             {selected === 'signalguard' && <SignalGuard/>}
             {selected === 'weave' && <Weave/>}
+            </ProjectExhibit>
           </m.div>
         </AnimatePresence>
       </div>
