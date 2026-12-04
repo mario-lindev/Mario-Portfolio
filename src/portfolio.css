@@ -165,3 +165,47 @@ html[data-theme="light"] .portfolio .hero .button-primary { background:#191919; 
 .biped-canvas canvas:focus-visible { outline:3px solid #12608d; outline-offset:-3px; }
 .biped-viewer p { margin:0; padding:10px 14px 14px; color:#253d48; font-size:.75rem; }
 @media(max-width:600px) { .biped-canvas { height:270px; } }
+
+/* Atmospheric layers are decorative and pause with the site's motion control. */
+.visual-atmosphere { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
+.visual-atmosphere i { position:absolute; display:block; }
+.visual-ember .visual-atmosphere i { width:38%; height:58%; border-radius:50%; background:rgba(158,168,179,.19); filter:blur(34px); bottom:12%; left:30%; transform:translateY(35%); }
+.visual-ember .visual-atmosphere i:nth-child(2) { left:52%; bottom:3%; width:46%; animation-delay:-5s; }
+.visual-ember .visual-atmosphere i:nth-child(3) { left:66%; bottom:15%; width:26%; animation-delay:-9s; }
+.visual-ember .visual-atmosphere i:nth-child(4) { left:14%; bottom:-4%; width:29%; animation-delay:-13s; }
+.visual-hound .visual-atmosphere i { width:180px; height:180px; border:1px solid rgba(174,225,245,.5); border-radius:50%; left:60%; top:30%; }
+.visual-hound .visual-atmosphere i:nth-child(2) { animation-delay:-1s; }
+.visual-hound .visual-atmosphere i:nth-child(3) { animation-delay:-2s; }
+.visual-hound .visual-atmosphere i:nth-child(4) { animation-delay:-3s; }
+.visual-capstan .visual-atmosphere i { width:1px; height:55%; top:15%; background:linear-gradient(transparent,rgba(210,230,242,.7),transparent); transform:rotate(24deg); left:58%; }
+.visual-capstan .visual-atmosphere i:nth-child(2) { left:66%; animation-delay:-1s; }
+.visual-capstan .visual-atmosphere i:nth-child(3) { left:74%; animation-delay:-2s; }
+.visual-capstan .visual-atmosphere i:nth-child(4) { left:82%; animation-delay:-3s; }
+.visual-proven .visual-atmosphere i, .visual-switchyard .visual-atmosphere i { width:18%; height:1px; background:rgba(255,255,255,.55); right:12%; top:25%; }
+.visual-proven .visual-atmosphere i:nth-child(2), .visual-switchyard .visual-atmosphere i:nth-child(2) { top:33%; animation-delay:-1s; }
+.visual-proven .visual-atmosphere i:nth-child(3), .visual-switchyard .visual-atmosphere i:nth-child(3) { top:41%; animation-delay:-2s; }
+.visual-proven .visual-atmosphere i:nth-child(4), .visual-switchyard .visual-atmosphere i:nth-child(4) { top:49%; animation-delay:-3s; }
+.visual-signalguard .visual-atmosphere i { width:2px; height:35%; top:30%; left:65%; background:rgba(190,236,233,.65); transform-origin:center; }
+.visual-signalguard .visual-atmosphere i:nth-child(2) { left:69%; animation-delay:-.3s; }
+.visual-signalguard .visual-atmosphere i:nth-child(3) { left:73%; animation-delay:-.6s; }
+.visual-signalguard .visual-atmosphere i:nth-child(4) { left:77%; animation-delay:-.9s; }
+.visual-weave .visual-atmosphere i { width:35%; height:16%; border:1px solid rgba(240,225,255,.38); right:10%; top:18%; }
+.visual-weave .visual-atmosphere i:nth-child(2) { top:36%; animation-delay:-1s; }
+.visual-weave .visual-atmosphere i:nth-child(3) { top:54%; animation-delay:-2s; }
+.visual-weave .visual-atmosphere i:nth-child(4) { top:72%; animation-delay:-3s; }
+.visual-work .visual-atmosphere i { width:32%; height:1px; background:rgba(230,255,244,.48); right:12%; top:24%; transform:rotate(-15deg); }
+.visual-work .visual-atmosphere i:nth-child(2) { top:38%; animation-delay:-1s; }
+.visual-work .visual-atmosphere i:nth-child(3) { top:52%; animation-delay:-2s; }
+.visual-work .visual-atmosphere i:nth-child(4) { top:66%; animation-delay:-3s; }
+@media (prefers-reduced-motion:no-preference) {
+ html[data-motion=on] .visual-ember .visual-atmosphere i { animation:smoke-rise 18s ease-in-out infinite; }
+ html[data-motion=on] .visual-hound .visual-atmosphere i { animation:signal-ring 4s ease-out infinite; }
+ html[data-motion=on] :is(.visual-capstan,.visual-proven,.visual-switchyard,.visual-weave,.visual-work) .visual-atmosphere i { animation:line-drift 5s ease-in-out infinite alternate; }
+ html[data-motion=on] .visual-signalguard .visual-atmosphere i { animation:audio-pulse 1.5s ease-in-out infinite alternate; }
+ html[data-motion=on] .project-visual-story > img { animation:visual-drift 22s ease-in-out infinite alternate; }
+}
+@keyframes smoke-rise { 0% { opacity:0; transform:translate(0,35%) scale(.8); } 30% { opacity:.7; } 100% { opacity:0; transform:translate(-15%,-55%) scale(1.5); } }
+@keyframes signal-ring { from { transform:scale(.1); opacity:.8; } to { transform:scale(2.8); opacity:0; } }
+@keyframes line-drift { from { opacity:.2; translate:0 0; } to { opacity:.8; translate:12px -8px; } }
+@keyframes audio-pulse { from { transform:scaleY(.2); } to { transform:scaleY(1); } }
+@keyframes visual-drift { from { transform:scale(1); } to { transform:scale(1.045); } }

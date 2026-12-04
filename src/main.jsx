@@ -217,7 +217,7 @@ function ProjectVisual({id}){
   const project = projectVisuals[id];
   return <div className={'project-visual-story visual-'+id}>
     {project.image && <img src={project.image} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true;}}/>}
-    <div className="visual-overlay" aria-hidden="true"/>
+    <div className="visual-atmosphere" aria-hidden="true"><i/><i/><i/><i/></div><div className="visual-overlay" aria-hidden="true"/>
     <div className="visual-copy"><span>{project.tag}</span><strong>{project.title}</strong><small>{project.note}</small></div>
   </div>;
 }
