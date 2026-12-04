@@ -1,7 +1,6 @@
 import {AnimatePresence, LayoutGroup, LazyMotion, domMax, m} from 'motion/react';
 import React, {Component, Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-const BrainAssembly = lazy(() => import('./BrainScene.jsx')); 
 import './style.css';
 import './portfolio.css';
 import SpringIndicator from './SpringIndicator.jsx';
@@ -47,9 +46,6 @@ function useMotion(){
   },[]);
   useEffect(() => {document.documentElement.dataset.motion = enabled ? 'on' : 'off';},[enabled]);
   return [enabled,setEnabled];
-}
-function BrainObject({motion}){
-  return <div className="brain-object"><SceneBoundary fallback={<span className="brain-fallback">Interactive brain puzzle.</span>}><Suspense fallback={<span className="brain-fallback">Interactive brain puzzle.</span>}><BrainAssembly enabled={motion}/></Suspense></SceneBoundary></div>;
 }
 function Project({motion}){
   const [separated,setSeparated] = useState(false);
@@ -267,14 +263,6 @@ function App(){
       <ProjectExplorer motion={motion} selected={selected} onSelect={setSelected}/>
       <section id="organizations" className="organizations section-shell" aria-labelledby="organizations-title"><div className="organizations-intro"><h2 id="organizations-title">Organizations<span>.</span></h2><p>Where I work with others.</p></div><div className="organizations-list"><article id="almaden"><div><h3>Almaden Hacks</h3><p className="organization-role">Co-founder · September 2026–present</p></div><div><p>Co-organizing a student-led hackathon in San Jose, planned for June 2027. I designed and built the website and help with sponsorship outreach and team coordination.</p><a className="inline-link" href="https://almadenhacks.com" target="_blank" rel="noreferrer">Visit Almaden Hacks <Icon name="external" size={16}/></a></div></article><article><div><h3>Telem AI</h3><p className="organization-role">Intern · November 2026–present</p></div><div><p>Working on search and web design as a remote intern.</p><a className="inline-link" href={LINKEDIN+'details/experience/'} target="_blank" rel="noreferrer">Experience on LinkedIn <Icon name="external" size={16}/></a></div></article></div></section>
       <Interests/>
-      <section className="brain-study section-shell" aria-labelledby="brain-title">
-        <div><h2 id="brain-title">Brain puzzle</h2><p>Rotate the model to see how the pieces fit. Drag or use the arrow keys.</p>
-          <button className="model-toggle" onClick={() => setMotion(value => !value)} aria-pressed={motion}>
-            <Icon name={motion ? 'pause' : 'play'} size={15}/>{motion ? 'Pause animations' : 'Play animations'}
-          </button>
-        </div>
-        <div className="brain-study-model"><BrainObject motion={motion}/></div>
-      </section>
       <section className="about-section" id="about"><div className="section-shell"><div className="about-heading"><h2>Beyond the build.</h2><p>A few other things I spend my time on.</p></div><div className="about-stories"><article><h3>ACDS Cougar Shootout</h3><p>Second place among more than 10 teams at Almaden Country Day School’s annual tournament in January 2026.</p><a className="story-source" href={LINKEDIN+'details/honors/'} target="_blank" rel="noreferrer">Tournament result <Icon name="external" size={14}/></a></article><article><h3>Helping others learn</h3><p>I volunteer as a tutor with Breakthrough Silicon Valley. My current term runs from October to December 2026.</p><a className="story-source" href={LINKEDIN+'details/volunteering-experiences/'} target="_blank" rel="noreferrer">Volunteer experience <Icon name="external" size={14}/></a></article></div></div></section>
       <section id="journey" className="journey-section section-shell"><div className="journey-heading"><h2>Where I’m learning.</h2><p>At school, on a team, and through the things I make.</p></div><div className="education-records"><ol className="timeline"><li><div className="timeline-date">Aug 2026—Present<span>Grade 9</span></div><div className="timeline-content"><h3>Leland High School <span className="current-label">Now</span></h3><p>FRC Robotics 604 · Leland Hackathon Club co-lead · Key Club</p><span>Exploring engineering and hardware.</span></div></li></ol><section className="language-summary" aria-labelledby="languages-title"><h3 id="languages-title">Languages</h3><dl className="interest-facts"><div><dt>Chinese & English</dt><dd>Native or bilingual proficiency</dd></div><div><dt>Spanish</dt><dd>Limited working proficiency</dd></div></dl><a className="inline-link" href={LINKEDIN+'details/languages/'} target="_blank" rel="noreferrer">Languages on LinkedIn <Icon name="external" size={16}/></a></section></div></section>
       <section className="contact-section"><div className="section-shell contact-inner"><div className="contact-monogram" aria-hidden="true">m<span>l.</span></div><h2>Let’s make something.</h2><p>Have a project in mind, or want to talk about<br className="desktop-break"/> Almaden Hacks? Find me on LinkedIn.</p><a className="linkedin-connect" href={LINKEDIN} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <Icon name="external" size={18}/></a></div></section>

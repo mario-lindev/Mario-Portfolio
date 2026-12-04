@@ -60,7 +60,7 @@ html[data-theme="dark"]:has(.portfolio) {
 .cover-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; font: 600 clamp(1.1rem, 2.5vw, 2.2rem)/1 var(--display); }
 .cover-type { font-size: clamp(.65rem, .9vw, .8rem); margin-top: 5px; }
 
-.portfolio :is(.explorer-intro,.section-intro,.organizations-intro,.about-heading,.journey-heading,.contact-inner,.brain-study) h2,
+.portfolio :is(.explorer-intro,.section-intro,.organizations-intro,.about-heading,.journey-heading,.contact-inner) h2,
 .portfolio .explorer-panel .signalguard-heading h2 {
   font: 600 clamp(2.25rem, 4.5vw, 4.25rem)/1.04 var(--display);
   letter-spacing: -.04em;
@@ -93,12 +93,9 @@ html[data-theme="dark"]:has(.portfolio) {
 .portfolio .explorer-panel .signalguard-story > p.project-lead { font-family: var(--display); }
 .portfolio .explorer-panel .signalguard-section { animation: none; }
 .portfolio .about-section, .portfolio .contact-section { background: var(--surface); }
-.brain-study { padding-block: clamp(32px, 5vw, 65px); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 20px; align-items: center; border-top: 1px solid var(--line); }
-.brain-study p { margin-block: 14px; color: var(--secondary); max-width: 37ch; }
-.brain-study-model { height: clamp(230px, 30vw, 370px); position: relative; }
 
 @media (max-width: 760px) {
-  .portfolio .hero-main, .brain-study { grid-template-columns: 1fr; }
+  .portfolio .hero-main { grid-template-columns: 1fr; }
   .project-covers { width: min(93%, 490px); margin: 3px auto 0; }
   .portfolio .hero h1 { font-size: clamp(3.5rem, 13vw, 6rem); }
   .intro-break { display: none; }
