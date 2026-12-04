@@ -228,9 +228,9 @@ function ProjectExhibit({id, motion, children}){
   }
   return <div className="project-exhibit" style={{'--exhibit-bg':background,'--exhibit-accent':accent}}
     onPointerMove={moveProbe} onPointerDown={moveProbe}>
-    <Suspense fallback={null}>
+    <SceneBoundary fallback={null}><Suspense fallback={null}>
       <ProjectEnvironment mode={Object.keys(exhibitThemes).indexOf(id)} accent={accent} motion={motion} settings={settings}/>
-    </Suspense>
+    </Suspense></SceneBoundary>
     <div className="exhibit-content">{children}</div>
     <label className="exhibit-control">
       <span>{label}<small>Interactive illustration · drag the slider or move across the pane</small></span>
