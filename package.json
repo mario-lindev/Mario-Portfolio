@@ -14,6 +14,7 @@
     "check": "pnpm model:check && pnpm brain:check && pnpm build"
   },
   "dependencies": {
+    "motion": "^14.14.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "three": "0.180.0"

@@ -1,7 +1,9 @@
+import {AnimatePresence, LayoutGroup, LazyMotion, domMax, m} from 'motion/react';
 import React, {Component, Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 const BrainAssembly = lazy(() => import('./BrainScene.jsx')); 
 import './style.css';
+import './portfolio.css';
 import SpringIndicator from './SpringIndicator.jsx';
 
 const CityScene = lazy(() => import('./CityScene.jsx'));
@@ -169,31 +171,114 @@ function useAppearance(){
   useEffect(()=>{document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#111216':'#ffffff');try{localStorage.setItem('mario-appearance',theme);}catch{}},[theme]);
   return [theme,()=>setTheme(v=>v==='dark'?'light':'dark')];
 }
-function ProjectExplorer({motion}){
-  const [selected,setSelected]=useState('hound');
-  const projects=[['hound','HOUND','Search & rescue'],['capstan','Capstan-Biped','Robotics'],['proven','Proven','AI diligence'],['switchyard','Switchyard','Developer tools'],['work','Auquara','Future City'],['ember','Ember','Wildfire modeling'],['signalguard','SignalGuard','Audio & ML'],['weave','Weave','Video & AI']];
-  return <section id="projects" className="project-explorer section-shell" aria-label="Projects">
-    <div className="explorer-intro"><h2>Things I’ve made<span>.</span></h2><p>Choose a project to explore the idea, the work, and what I learned.</p></div>
-    <div className="explorer-layout"><nav className="explorer-sidebar" aria-label="Choose a project">{projects.map(([id,name,kind])=><button key={id} type="button" aria-pressed={selected===id} onClick={()=>setSelected(id)}><span>{name}<small>{kind}</small></span><Icon name="arrow" size={16}/></button>)}</nav>
-      <div className={'explorer-panel project-'+selected} aria-live="polite" key={selected}>
-        {['hound','capstan','proven','switchyard'].includes(selected)&&<RecentProjects selected={selected}/>}
-        {selected==='work'&&<Project motion={motion}/>}{selected==='ember'&&<Ember/>}{selected==='signalguard'&&<SignalGuard/>}{selected==='weave'&&<Weave/>}
-      </div></div></section>;
+const projectList = [
+  ['hound', 'HOUND', 'Search & rescue'],
+  ['capstan', 'Capstan-Biped', 'Robotics'],
+  ['proven', 'Proven', 'AI diligence'],
+  ['switchyard', 'Switchyard', 'Developer tools'],
+  ['work', 'Auquara', 'Future City'],
+  ['ember', 'Ember', 'Wildfire modeling'],
+  ['signalguard', 'SignalGuard', 'Audio & ML'],
+  ['weave', 'Weave', 'Video & AI'],
+];
+
+const covers = [
+  {id: 'proven', title: 'Proven', subtitle: 'AI diligence', image: 'proven.png'},
+  {id: 'hound', title: 'HOUND', subtitle: 'Search & rescue', image: 'hound.jpg'},
+  {id: 'switchyard', title: 'Switchyard', subtitle: 'Developer tools', image: 'switchyard.jpg'},
+];
+
+const paperSpring = {type: 'spring', stiffness: 310, damping: 26};
+
+function ProjectCovers({motion, onSelect}){
+  return <div className="project-covers" aria-label="Featured projects">
+    {covers.map(({id, title, subtitle, image}) => (
+      <div className={'cover-slot cover-'+id} key={id}>
+        <m.a className="project-cover" href="#projects" onClick={() => onSelect(id)}
+          whileHover={motion ? {y: -16, rotate: 0, scale: 1.045} : undefined}
+          whileTap={motion ? {scale: .97} : undefined} transition={paperSpring}>
+          <span className="cover-media"><img src={'/images/projects/'+image} alt="" decoding="async"/></span>
+          <span className="cover-name">{title}<Icon name="external" size={18}/></span>
+          <span className="cover-type">{subtitle}</span>
+        </m.a>
+      </div>
+    ))}
+  </div>;
+}
+
+function ProjectExplorer({motion, selected, onSelect}){
+  const transition = motion ? {duration: .23, ease: [.22, 1, .36, 1]} : {duration: 0};
+  return <section id="projects" className="project-explorer section-shell" aria-labelledby="projects-title">
+    <div className="explorer-intro">
+      <h2 id="projects-title">Selected work</h2>
+      <p>Robots, software, and experiments.</p>
+    </div>
+    <div className="explorer-layout">
+      <LayoutGroup>
+        <nav className="explorer-sidebar" aria-label="Choose a project">
+          {projectList.map(([id, name, kind]) => (
+            <button key={id} type="button" aria-pressed={selected === id} aria-controls="project-detail"
+              onClick={() => onSelect(id)}>
+              {selected === id && <m.span className="project-selection" aria-hidden="true"
+                layoutId={motion ? 'project-selection' : undefined} transition={paperSpring}/>}
+              <span>{name}<small>{kind}</small></span>
+              <Icon name="arrow" size={16}/>
+            </button>
+          ))}
+        </nav>
+      </LayoutGroup>
+      <div id="project-detail" aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div key={selected} className={'explorer-panel project-'+selected}
+            initial={motion ? {opacity: 0, y: 9} : false}
+            animate={{opacity: 1, y: 0}} exit={{opacity: motion ? 0 : 1}} transition={transition}>
+            {['hound','capstan','proven','switchyard'].includes(selected) && <RecentProjects selected={selected}/>}
+            {selected === 'work' && <Project motion={motion}/>}
+            {selected === 'ember' && <Ember/>}
+            {selected === 'signalguard' && <SignalGuard/>}
+            {selected === 'weave' && <Weave/>}
+          </m.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  </section>;
 }
 function App(){
   const [motion,setMotion] = useMotion();
   const [theme,toggleTheme]=useAppearance();
-  return <><a className="skip-link" href="#main">Skip to content</a>
+  const [selected,setSelected] = useState('hound');
+  return <LazyMotion features={domMax}><div className="portfolio"><a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><div className="header-inner"><a href="#" className="wordmark" aria-label="Mario Lin home">Mario Lin<span className="wordmark-dot"/></a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#about">Community</a><a href="#journey">Background</a></nav><div className="header-actions"><button className="appearance-toggle" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light appearance':'Switch to dark appearance'} aria-pressed={theme==='dark'} title="Appearance"><Icon name={theme==='dark'?'moon':'sun'} size={17}/><span>{theme==='dark'?'Dark':'Light'}</span></button><MusicButton/><a className="resume-link" href="https://resume.mariolin.com/" aria-label="Résumé" title="Résumé"><Icon name="resume" size={17}/></a><a className="nav-connect" aria-label="Mario Lin on LinkedIn" href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn <Icon name="external" size={15}/></a></div></div></header>
     <main id="main">
-      <section className="hero section-shell"><div className="hero-main"><div className="hero-copy"><h1>Mario Lin<span className="hero-period">.</span></h1><p className="hero-statement">A student exploring<br/>how things work.</p><p>I’m at Leland High School in San Jose. I explore robotics and machine learning, co-founded Almaden Hacks, and intern at a stealth AI startup.</p><div className="hero-actions"><a href="#projects" className="button-primary">Explore projects <Icon name="arrow" size={18}/></a><a href="#about" className="text-button">What I’m up to <Icon name="down" size={16}/></a></div></div><div className="hero-art"><BrainObject motion={motion}/><div className="art-caption"><span>Interactive brain puzzle. Drag to rotate.</span><button className="motion-control" onClick={()=>setMotion(v=>!v)} aria-label={motion?'Pause animations':'Play animations'} aria-pressed={motion}><Icon name={motion?'pause':'play'} size={14}/></button></div></div></div><div className="hero-foot"><span>Leland High School <span className="foot-dot"/> Grade 9</span><a href="#almaden">Co-founder of Almaden Hacks <Icon name="down" size={14}/></a></div></section>
-      <ProjectExplorer motion={motion}/>
-      <section id="organizations" className="organizations section-shell" aria-labelledby="organizations-title"><div className="organizations-intro"><h2 id="organizations-title">Organizations<span>.</span></h2><p>Where I work with others.</p></div><div className="organizations-list"><article id="almaden"><div><h3>Almaden Hacks</h3><p className="organization-role">Co-founder · September 2026–present</p></div><div><p>Co-organizing a student-led hackathon in San Jose, planned for June 2027. I designed and built the website and help with sponsorship outreach and team coordination.</p><a className="inline-link" href="https://almadenhacks.com" target="_blank" rel="noreferrer">Visit Almaden Hacks <Icon name="external" size={16}/></a></div></article><article><div><h3>Stealth AI Startup</h3><p className="organization-role">Intern · November 2026–present</p></div><div><p>Working on search and web design as a remote intern.</p><a className="inline-link" href={LINKEDIN+'details/experience/'} target="_blank" rel="noreferrer">Experience on LinkedIn <Icon name="external" size={16}/></a></div></article></div></section>
+      <section className="hero section-shell" aria-labelledby="intro-title">
+        <div className="hero-main">
+          <div className="hero-copy">
+            <h1 id="intro-title">Mario Lin</h1>
+            <p className="hero-statement">I build robots<br className="intro-break"/> and software.</p>
+            <p>I’m a Leland High School student, co-founder of Almaden Hacks, and an intern working on search at Telem AI.</p>
+            <div className="hero-actions">
+              <a href="#projects" className="button-primary">Explore my work <Icon name="arrow" size={18}/></a>
+              <a href="https://resume.mariolin.com/" className="text-button">Résumé <Icon name="external" size={15}/></a>
+            </div>
+          </div>
+          <ProjectCovers motion={motion} onSelect={setSelected}/>
+        </div>
+      </section>
+      <ProjectExplorer motion={motion} selected={selected} onSelect={setSelected}/>
+      <section id="organizations" className="organizations section-shell" aria-labelledby="organizations-title"><div className="organizations-intro"><h2 id="organizations-title">Organizations<span>.</span></h2><p>Where I work with others.</p></div><div className="organizations-list"><article id="almaden"><div><h3>Almaden Hacks</h3><p className="organization-role">Co-founder · September 2026–present</p></div><div><p>Co-organizing a student-led hackathon in San Jose, planned for June 2027. I designed and built the website and help with sponsorship outreach and team coordination.</p><a className="inline-link" href="https://almadenhacks.com" target="_blank" rel="noreferrer">Visit Almaden Hacks <Icon name="external" size={16}/></a></div></article><article><div><h3>Telem AI</h3><p className="organization-role">Intern · November 2026–present</p></div><div><p>Working on search and web design as a remote intern.</p><a className="inline-link" href={LINKEDIN+'details/experience/'} target="_blank" rel="noreferrer">Experience on LinkedIn <Icon name="external" size={16}/></a></div></article></div></section>
       <Interests/>
+      <section className="brain-study section-shell" aria-labelledby="brain-title">
+        <div><h2 id="brain-title">Brain puzzle</h2><p>Rotate the model to see how the pieces fit. Drag or use the arrow keys.</p>
+          <button className="model-toggle" onClick={() => setMotion(value => !value)} aria-pressed={motion}>
+            <Icon name={motion ? 'pause' : 'play'} size={15}/>{motion ? 'Pause animations' : 'Play animations'}
+          </button>
+        </div>
+        <div className="brain-study-model"><BrainObject motion={motion}/></div>
+      </section>
       <section className="about-section" id="about"><div className="section-shell"><div className="about-heading"><h2>Beyond the build.</h2><p>A few other things I spend my time on.</p></div><div className="about-stories"><article><h3>ACDS Cougar Shootout</h3><p>Second place among more than 10 teams at Almaden Country Day School’s annual tournament in January 2026.</p><a className="story-source" href={LINKEDIN+'details/honors/'} target="_blank" rel="noreferrer">Tournament result <Icon name="external" size={14}/></a></article><article><h3>Helping others learn</h3><p>I volunteer as a tutor with Breakthrough Silicon Valley. My current term runs from October to December 2026.</p><a className="story-source" href={LINKEDIN+'details/volunteering-experiences/'} target="_blank" rel="noreferrer">Volunteer experience <Icon name="external" size={14}/></a></article></div></div></section>
       <section id="journey" className="journey-section section-shell"><div className="journey-heading"><h2>Where I’m learning.</h2><p>At school, on a team, and through the things I make.</p></div><div className="education-records"><ol className="timeline"><li><div className="timeline-date">Aug 2026—Present<span>Grade 9</span></div><div className="timeline-content"><h3>Leland High School <span className="current-label">Now</span></h3><p>FRC Robotics 604 · Leland Hackathon Club co-lead · Key Club</p><span>Exploring engineering and hardware.</span></div></li></ol><section className="language-summary" aria-labelledby="languages-title"><h3 id="languages-title">Languages</h3><dl className="interest-facts"><div><dt>Chinese & English</dt><dd>Native or bilingual proficiency</dd></div><div><dt>Spanish</dt><dd>Limited working proficiency</dd></div></dl><a className="inline-link" href={LINKEDIN+'details/languages/'} target="_blank" rel="noreferrer">Languages on LinkedIn <Icon name="external" size={16}/></a></section></div></section>
       <section className="contact-section"><div className="section-shell contact-inner"><div className="contact-monogram" aria-hidden="true">m<span>l.</span></div><h2>Let’s make something.</h2><p>Have a project in mind, or want to talk about<br className="desktop-break"/> Almaden Hacks? Find me on LinkedIn.</p><a className="linkedin-connect" href={LINKEDIN} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <Icon name="external" size={18}/></a></div></section>
     </main><footer className="site-footer section-shell"><div className="footer-top"><a href="#" className="wordmark">Mario Lin<span className="wordmark-dot"/></a><span>Leland student · Almaden Hacks co-founder.</span><a href="#" className="back-top">Back to top <Icon name="down" size={14}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Mario Lin</span><div><a href={SOURCE} target="_blank" rel="noreferrer">GitHub <Icon name="external" size={12}/></a><button onClick={()=>setMotion(v=>!v)} aria-pressed={motion}>Animations {motion?'on':'off'}</button></div></div></footer>
-  </>;
+  </div></LazyMotion>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
