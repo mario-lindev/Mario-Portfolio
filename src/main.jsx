@@ -7,6 +7,7 @@ import SpringIndicator from './SpringIndicator.jsx';
 
 const CityScene = lazy(() => import('./CityScene.jsx'));
 const RoverViewer = lazy(() => import('./RoverViewer.jsx'));
+const BipedViewer = lazy(() => import('./BipedViewer.jsx'));
 const LINKEDIN = 'https://www.linkedin.com/in/mario-lin7/';
 const SOURCE = 'https://github.com/mario-lindev/Mario-Portfolio';
 
@@ -95,7 +96,7 @@ function RecentProjects({selected}){
     {id:'proven',title:'Proven',meta:'AI diligence · November 2026',lead:'A clearer view of company claims.',body:'Built with Rishith and Aarav at SearchHack, Proven uses web intelligence to help investigate startups, vendors, and markets. I worked on product, interface, the browser extension, and demo. Our team placed in the top 10.',url:'https://github.com/mario-lindev/proven',label:'View the project'},
     {id:'switchyard',title:'Switchyard',meta:'Developer tools · 2026',lead:'Practice a rollout before it matters.',body:'A feature-flag rollout rehearsal workbench with simulated traffic, guardrails, and replayable scenarios.',url:'https://github.com/mario-lindev/switchyard',label:'View the project'}
   ];
-  return <div className="recent-grid section-shell">{projects.filter(p=>p.id===selected).map(p=><section key={p.id} id={p.id} className="signalguard-section" aria-labelledby={p.id+'-title'}><div className="signalguard-heading"><h2 id={p.id+'-title'}>{p.title}<span>.</span></h2><p>{p.meta}</p><a className="inline-link" href={p.url} target="_blank" rel="noreferrer">{p.label} <Icon name="external" size={17}/></a></div><div className="signalguard-story"><p className="project-lead">{p.lead}</p><p>{p.body}</p>{['hound','proven','switchyard'].includes(p.id)&&<img className="project-image" src={'/images/projects/'+p.id+(p.id==='proven'?'.png':'.jpg')} alt={p.title+' project view'} loading="lazy"/>}{p.id==='capstan'&&<ProjectMotif type="capstan"/>}{p.id==='hound'&&<><HoundGallery/><button className="model-toggle" aria-expanded={showRover} aria-controls="hound-model" onClick={()=>setShowRover(v=>!v)}>{showRover?'Close 3D model':'Explore 3D model'} <Icon name="arrow" size={16}/></button><div id="hound-model" hidden={!showRover}>{showRover&&<Suspense fallback={<p>Loading rover model…</p>}><RoverViewer/></Suspense>}</div><p className="project-status">Rover prototype · Simulation results</p><a className="inline-link" href="/models/hound-rover.glb" download>Download rover 3D model (.glb) <Icon name="down" size={17}/></a></>}</div></section>)}</div>;
+  return <div className="recent-grid section-shell">{projects.filter(p=>p.id===selected).map(p=><section key={p.id} id={p.id} className="signalguard-section" aria-labelledby={p.id+'-title'}><div className="signalguard-heading"><h2 id={p.id+'-title'}>{p.title}<span>.</span></h2><p>{p.meta}</p><a className="inline-link" href={p.url} target="_blank" rel="noreferrer">{p.label} <Icon name="external" size={17}/></a></div><div className="signalguard-story"><p className="project-lead">{p.lead}</p><p>{p.body}</p>{['hound','proven','switchyard'].includes(p.id)&&<img className="project-image" src={'/images/projects/'+p.id+(p.id==='proven'?'.png':'.jpg')} alt={p.title+' project view'} loading="lazy"/>}{p.id==='capstan'&&<><Suspense fallback={<p>Loading 3D concept…</p>}><BipedViewer/></Suspense><ProjectMotif type="capstan"/></>}{p.id==='hound'&&<><HoundGallery/><button className="model-toggle" aria-expanded={showRover} aria-controls="hound-model" onClick={()=>setShowRover(v=>!v)}>{showRover?'Close 3D model':'Explore 3D model'} <Icon name="arrow" size={16}/></button><div id="hound-model" hidden={!showRover}>{showRover&&<Suspense fallback={<p>Loading rover model…</p>}><RoverViewer/></Suspense>}</div><p className="project-status">Rover prototype · Simulation results</p><a className="inline-link" href="/models/hound-rover.glb" download>Download rover 3D model (.glb) <Icon name="down" size={17}/></a></>}</div></section>)}</div>;
 }
 function Ember(){
   return <section id="ember" className="signalguard-section section-shell" aria-labelledby="ember-title">
@@ -202,6 +203,25 @@ function ProjectCovers({motion, onSelect}){
   </div>;
 }
 
+const projectVisuals = {
+  hound: {tag:'Robotics / Search & rescue', title:'Find the signal.', image:'/images/projects/hound-mission.jpg', note:'HOUND Command · simulated mission'},
+  capstan: {tag:'Robotics / Motion', title:'Built to move.', note:'Cable-driven biped concept'},
+  proven: {tag:'Research / AI', title:'Follow the evidence.', image:'/images/projects/proven.png', note:'A research tool for company claims'},
+  switchyard: {tag:'Infrastructure / Simulation', title:'Rehearse the release.', image:'/images/projects/switchyard.jpg', note:'A safe place to test a rollout'},
+  work: {tag:'Design / Systems', title:'A city as a system.', note:'Future City Competition'},
+  ember: {tag:'Earth / Machine learning', title:'Read the landscape.', image:'/images/projects/ember-atmosphere.png', note:'Wildfire modeling · conceptual imagery'},
+  signalguard: {tag:'Sound / Machine learning', title:'Listen for change.', note:'Acoustic monitoring prototype'},
+  weave: {tag:'Film / Multi-agent AI', title:'Make the cut.', note:'An AI-assisted video workflow'}
+};
+function ProjectVisual({id}){
+  const project = projectVisuals[id];
+  return <div className={'project-visual-story visual-'+id}>
+    {project.image && <img src={project.image} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true;}}/>}
+    <div className="visual-overlay" aria-hidden="true"/>
+    <div className="visual-copy"><span>{project.tag}</span><strong>{project.title}</strong><small>{project.note}</small></div>
+  </div>;
+}
+
 function ProjectExplorer({motion, selected, onSelect}){
   const transition = motion ? {duration: .23, ease: [.22, 1, .36, 1]} : {duration: 0};
   return <section id="projects" className="project-explorer section-shell" aria-labelledby="projects-title">
@@ -228,6 +248,7 @@ function ProjectExplorer({motion, selected, onSelect}){
           <m.div key={selected} className={'explorer-panel project-'+selected}
             initial={motion ? {opacity: 0, y: 9} : false}
             animate={{opacity: 1, y: 0}} exit={{opacity: motion ? 0 : 1}} transition={transition}>
+            <ProjectVisual id={selected}/>
             {['hound','capstan','proven','switchyard'].includes(selected) && <RecentProjects selected={selected}/>}
             {selected === 'work' && <Project motion={motion}/>}
             {selected === 'ember' && <Ember/>}
