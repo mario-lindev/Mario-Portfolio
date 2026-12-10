@@ -25,7 +25,7 @@ export const projects = [
     text: ['Built with Rishith and Aarav at SearchHack, Proven uses web intelligence to help investigate startups, vendors and markets.', 'It researches a company and gives a verdict where every line carries a quote from the page it came from, and checks a startup’s own claims against independent sources.', 'I worked on the product, the interface, the browser extension and the demo. We placed in the top ten, the only high school team there.'],
     links: [['https://github.com/mario-lindev/proven', 'Code on GitHub']]},
   {id: 'bob', name: 'Bob', line: 'A voice assistant that talks you through hardware builds.',
-    views: [view('symbol', 'Camera', {type: 'loupe', turn: .35, tilt: .5, size: 4.6})],
+    views: [view('logo', 'Logo', picture('bob.jpg'))],
     text: ['A camera watches the workbench from above and Bob speaks one step at a time. He names exact pins, flags missing parts, re-checks the bench when your hands leave it, and gives shorter hints as you improve.', 'Built with Rishith Chennupati, Varun Chilukuri and Aarav Mishra at the Sapiens Hackathon, hosted by Entrepreneurs First in San Francisco, where it placed 1st overall (unofficially, since we were an under-18 team).', 'An Electron app with a live 3D twin of the bench in three.js. Voice runs on ElevenLabs, Claude handles vision and reasoning, Supabase keeps API keys server-side, and an opt-in Databricks log warns about steps many builders get wrong.'],
     links: [linkedin]},
   {id: 'switchyard', name: 'Switchyard', line: 'A place to rehearse a feature rollout before it matters.',
