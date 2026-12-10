@@ -112,7 +112,7 @@ function model(n, object, {turn = 0, tilt = 0, size = 4.6, point = .016, explode
 }
 
 // A picture rebuilt as a stipple: points gather on dark areas and edges, so words stay readable.
-async function picture(n, url){
+async function picture(n, url, cutout = false){
   const response = await fetch(url);
   if (!response.ok) throw new Error(url + ' ' + response.status);
   const image = await createImageBitmap(await response.blob());
@@ -129,7 +129,9 @@ async function picture(n, url){
 
   // Stretch the greys so a pale or a murky picture uses the whole range.
   const grey = new Float32Array(cells), histogram = new Uint32Array(256);
-  for (let c = 0; c < cells; c++) { grey[c] = luminance(data[c * 4], data[c * 4 + 1], data[c * 4 + 2]); histogram[grey[c] | 0]++; }
+  // With `cutout`, near-white paper is left out, so only the drawing itself is made of points.
+  const paper = new Uint8Array(cells);
+  for (let c = 0; c < cells; c++) { grey[c] = luminance(data[c * 4], data[c * 4 + 1], data[c * 4 + 2]); histogram[grey[c] | 0]++; paper[c] = cutout && (grey[c] > 238 || data[c * 4 + 3] < 20) ? 1 : 0; }
   const level = share => { let sum = 0, v = 0; while (v < 255 && (sum += histogram[v]) < cells * share) v++; return v; };
   const black = level(.01), range = Math.max(40, level(.97) - black);
   for (let c = 0; c < cells; c++) grey[c] = Math.min(1, Math.max(0, (grey[c] - black) / range));
@@ -140,7 +142,7 @@ async function picture(n, url){
     const across = c % columns < columns - 1 ? Math.abs(grey[c + 1] - grey[c]) : 0;
     const down = c + columns < cells ? Math.abs(grey[c + columns] - grey[c]) : 0;
     edges[c] = Math.min(1, (across + down) * 2.2);
-    total += .035 + Math.pow(1 - grey[c], 1.7) + edges[c] * 1.6;
+    if (!paper[c]) total += .035 + Math.pow(1 - grey[c], 1.7) + edges[c] * 1.6;
     totals[c] = total;
   }
 
@@ -148,7 +150,7 @@ async function picture(n, url){
   // Scatter the order so a morph into the picture arrives everywhere at once.
   const order = Uint32Array.from({length: n}, (_, i) => i);
   for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; const t = order[i]; order[i] = order[j]; order[j] = t; }
-  const framed = Math.floor(n * .03), inside = n - framed, around = 2 * (w + height);
+  const framed = cutout ? 0 : Math.floor(n * .03), inside = n - framed, around = 2 * (w + height);
   for (let k = 0, c = 0; k < inside; k++) {
     const pick = (k + .5) / inside * total;
     while (totals[c] < pick) c++;
@@ -175,7 +177,7 @@ const load = url => {
 };
 
 export async function make(n, spec){
-  if (spec.type === 'picture') return picture(n, spec.url);
+  if (spec.type === 'picture') return picture(n, spec.url, spec.cutout);
   if (spec.type === 'biped') return spec.run ? running(n, spec) : model(n, buildBiped().model, spec);
   if (spec.type === 'pump') return model(n, pump(), spec);
   if (spec.type === 'reel') return model(n, reel(), spec);

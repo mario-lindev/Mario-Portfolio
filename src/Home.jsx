@@ -29,9 +29,7 @@ function faces(project){
   const first = project.views[0], other = project.views.find(v => v.id === SECOND[project.id]) ?? first;
   const front = project.id === 'hound'
     ? <img src="/images/projects/hound.jpg" alt="The HOUND rover on a wooden floor" loading="lazy"/>
-    : project.id === 'bob'
-      ? <img src="/images/projects/bob.jpg" alt="Bob’s logo, an orange cloud in a yellow hard hat" loading="lazy" style={{objectFit: 'contain', background: '#fff', padding: '6%'}}/>
-      : <Likeness spec={first}/>;
+    : <Likeness spec={first}/>;
   return {front, back: <div className="night"><Likeness spec={other} light angle={other === first ? .7 : 0}/></div>};
 }
 
