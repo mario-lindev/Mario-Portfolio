@@ -105,3 +105,35 @@ export function yard(){
   });
   return g;
 }
+
+// HOUND: a four-legged robot dog. A long rounded body, a sensor head with a guard under the chin,
+// a motor at every hip and knee, and legs that fold back at the knee.
+export function dog(){
+  const g = new THREE.Group(), shell = 0xa3a7ab, joint = 0x55595d, dark = 0x1d1f22;
+  // A capsule from a to b.
+  const limb = (a, b, r, color) => {
+    const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), along = to.clone().sub(from);
+    const mesh = add(g, new THREE.CapsuleGeometry(r, Math.max(.01, along.length() - r * 2), 12, 28), color);
+    mesh.position.copy(from).add(to).multiplyScalar(.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize());
+  };
+  // Body: a long capsule, flattened, with a dark strip along the spine.
+  const body = add(g, new THREE.CapsuleGeometry(.4, 1.75, 16, 40), shell, [0, 1, 0], [0, 0, Q]);
+  body.scale.set(.72, 1, 1);
+  add(g, new THREE.BoxGeometry(1.3, .04, .2), dark, [-.05, 1.29, 0]);
+  // Head: a rounded block with a camera, and a guard of curved bars under the chin.
+  const head = add(g, new THREE.CapsuleGeometry(.24, .2, 12, 28), shell, [1.28, .98, 0], [Q, 0, 0]);
+  head.scale.set(.9, 1, 1);
+  add(g, new THREE.CylinderGeometry(.06, .06, .05, 24), dark, [1.52, 1.04, 0], [0, 0, Q]);
+  [-.14, -.05, .05, .14].forEach(z => add(g, new THREE.TorusGeometry(.1, .016, 8, 28, Math.PI), dark, [1.4, .8, z], [0, 0, -Q]));
+  // Legs: hip motor, a thick thigh back and down, knee motor, a slim shin forward and down, a rubber foot.
+  [[.92, 1], [.92, -1], [-.95, 1], [-.95, -1]].forEach(([x, s]) => {
+    const z = s * .52, hip = [x, .92, z], knee = [x - .36, .28, z], foot = [x + .02, -.42, z];
+    add(g, new THREE.CylinderGeometry(.24, .24, .22, 40), shell, [x, .96, s * .46], [Q, 0, 0]);
+    limb(hip, knee, .17, shell);
+    add(g, new THREE.CylinderGeometry(.11, .11, .26, 28), joint, knee, [Q, 0, 0]);
+    limb(knee, foot, .07, shell);
+    add(g, new THREE.SphereGeometry(.1, 20, 14), dark, foot);
+  });
+  return g;
+}
