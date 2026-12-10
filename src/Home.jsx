@@ -9,6 +9,7 @@ import Terrain, {place} from './Terrain.jsx';
 import {LINKEDIN, projects} from './projects.js';
 import {languages, latestPost, organizations, school} from './profile.js';
 import {MusicButton} from './ui.jsx';
+import CursorShrimp from './CursorShrimp.jsx';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 CustomEase.create('swift', '0.625,0.05,0,1');
@@ -127,17 +128,16 @@ export default function Home({shown, motion, setMotion}){
     return () => { gone = true; ctx?.revert(); };
   }, [shown, motion]);
 
-  const painting = <div className="face-ink"><img src={PAINTING} alt="Ink shrimp, from a painting by Qi Baishi"/></div>;
-
   return <div className="home" ref={root} hidden={!shown}>
     {loading && <Loader done={enter}/>}
+    {shown && motion && <CursorShrimp/>}
 
     <section className="hero" aria-labelledby="hero-title">
       <h1 id="hero-title"><span className="row"><span>I build robots</span></span><span className="row"><span>and software</span></span></h1>
       <div className="hero-card">
         <Lenticular anywhere depth={34}
           front={<><img className="rover" src="/images/projects/hound.jpg" alt="The HOUND rover"/><b className="script">HOUND</b><i className="spaced">ROVER</i></>}
-          back={<>{painting}<b className="script">Mario</b><i className="spaced">SHRIMP</i></>}/>
+          back={<><img className="bob" src="/images/projects/bob.jpg" alt="Bob’s logo, an orange cloud in a yellow hard hat"/><b className="script">Bob</b><i className="spaced">BUILDER</i></>}/>
       </div>
       <p className="hero-name"><span>Mario Lin</span></p>
       <div className="hero-dim" aria-hidden="true"/>
@@ -164,17 +164,19 @@ export default function Home({shown, motion, setMotion}){
     <section className="work" id="work" aria-labelledby="work-title">
       <header>
         <h2 id="work-title" data-rise="">{NUMBERS[projects.length] ?? projects.length} things I have been building</h2>
-        <p data-fade="">Rovers, robots and software. Move across a card to see its other side, then open it to turn it around in particles.</p>
+        <p data-fade="">Rovers, robots and software. Hover to stop the belt, move across a card to see its other side, then open it to turn it around in particles.</p>
       </header>
-      <ul>
-        {projects.map(project => { const {front, back} = faces(project); return <li key={project.id} data-fade="">
-          <a href={'#project/' + project.id}>
-            <Lenticular front={front} back={back} depth={14} className="wide"/>
-            <h3>{project.name}</h3>
-            <p>{project.line}</p>
-          </a>
-        </li>; })}
-      </ul>
+      <div className="marquee belt" data-fade="">
+        {[0, 1].map(copy => <ul key={copy} aria-hidden={copy ? 'true' : undefined}>
+          {projects.map(project => { const {front, back} = faces(project); return <li key={project.id}>
+            <a href={'#project/' + project.id} tabIndex={copy ? -1 : undefined}>
+              <Lenticular front={front} back={back} depth={14} className="wide"/>
+              <h3>{project.name}</h3>
+              <p>{project.line}</p>
+            </a>
+          </li>; })}
+        </ul>)}
+      </div>
       <a className="button dark big" href="#projects"><Roll>Explore all projects</Roll><span className="turn" aria-hidden="true">↳</span></a>
     </section>
 
