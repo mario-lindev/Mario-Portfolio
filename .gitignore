@@ -9,3 +9,6 @@ coverage/
 *.tsbuildinfo
 .impeccable/review/
 .impeccable/build/
+.pnpm-store/
+graphify-out/
+.claude/settings.local.json

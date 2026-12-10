@@ -38,3 +38,7 @@ Checked the full signed-in LinkedIn Projects page again November 9, 2026: it lis
 ## November 11 project refresh
 
 The signed-in LinkedIn Projects page now lists Ember (November 2026–present), alongside SignalGuard, Weave, and Auquara. Ember is a Python wildfire modeling project associated with Leland High School. It estimates seven-day fire discovery and 24-hour spread, exports GeoJSON, and has been tested on synthetic data. Real-world forecast accuracy is unmeasured.
+
+## December 2026 correction
+
+List the internship as “Stealth AI Startup”, not Telem AI (Mario, December 3, 2026).

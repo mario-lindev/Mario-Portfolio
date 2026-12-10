@@ -1,56 +1,51 @@
 ---
 name: Mario Lin Portfolio
 colors:
-  page: '#f6f8fa'
-  ink: '#20262c'
-  secondary: '#59636d'
-  blue: '#38627e'
-  surface: '#edf1f5'
-  line: '#dce2e7'
+  paper: '#fafaf8'
+  ink: '#161615'
+  secondary: '#62625e'
 typography:
+  heading:
+    fontFamily: 'Cormorant Garamond, Iowan Old Style, Georgia, serif'
+    fontWeight: 500
   body:
     fontFamily: 'Inter, Helvetica Neue, sans-serif'
-    fontSize: '1rem'
-    lineHeight: 1.8
-  identity:
-    fontFamily: 'Geist Mono, ui-monospace, monospace'
-    fontSize: 'clamp(2.75rem,5vw,4.25rem)'
-    fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: '-.04em'
-  heading:
-    fontFamily: 'Inter, Helvetica Neue, sans-serif'
-    fontSize: 'clamp(1.875rem,3vw,2.5rem)'
-    fontWeight: 450
-    lineHeight: 1.2
-    letterSpacing: '-.025em'
-  metadata:
-    fontFamily: 'Geist Mono, ui-monospace, monospace'
-    fontSize: '.6875rem'
-    lineHeight: 1.8
 ---
 
-# Design: current authority
+# Design: black on white, after orangepanda.nl (December 4, 2026)
 
-Mode: Experience. The user requested font/aesthetic inspiration from rishithc.com while removing facts no longer on LinkedIn. This is a refinement of the existing single-page portfolio, preserving its models and exploration flow.
+Mario asked for the front page to take the theme, animations and cursor behaviour of orangepanda.nl with his own content. Only the style is borrowed: code, pictures, wording and logo are our own. Not yet published.
 
-## Typography and tone
-Observed on the reference: Inter prose/work titles and Geist Mono name, metadata, and links. Use the same open-source families, self-hosted as compressed WOFF2 with font-display swap. Inter’s optical-size axis is pinned at 14 for stable prose; weight remains variable. Body is generally 16px, comfortable 1.8 leading, and no wider than 65ch. Geist Mono names the identity and compact supporting roles, as requested by the reference. Desktop name is 44–68px, mobile 38–48px. Headings are 30–40px, regular/medium, with restrained tracking. No oversized slogans, new illustrations, section numbering, or invented claims.
+- Front (`src/Home.jsx`, `src/theme.css`): loader with a counter (first visit); hero with headline, a lenticular card that follows the cursor (HOUND photo / Qi Baishi shrimp), and “Mario Lin” in Cormorant along the bottom; black section with a contour drawing (not a map) and two white lists; column of eight lenticular work cards; facts and latest post with a spinning card; HOUND picture strip; language cards on a counter; links; closing call and footer.
+- Black menu floating top right on every screen. White paper, black Inter 700 headings; one easing, `cubic-bezier(.625,.05,0,1)`.
+- Cursor: cards tilt and change picture with the angle (`src/fx.jsx`), link letters roll, underlines draw, footer tile tilts.
+- The swimming shrimp opening is off the page (`src/ShrimpSchool.jsx` kept). Project grid and particle project screens below are unchanged apart from colours and type.
 
-## Surfaces and layout
-Keep the existing 1120px maximum content shell, paired hero, interactive city stage, open project rows, interest switcher, community, and background sections. Pale neutral canvas, ink typography, muted blue links, and fine separators keep the models primary. Navigation is opaque; no decorative glass. Main hero/contact actions are understated text links with directional SVGs. City stage has 8px corners. Supporting controls preserve at least 44px hit areas. The watercolor remains removed in both appearances.
+# Earlier design: one particle world (December 3, 2026)
 
-Desktop spacing is an 88px section rhythm; mobile uses 64px and stacked project/story columns. At 721–1050px hide appearance/music text labels to prevent navigation crowding. Compact navigation retains every destination on a second row.
+The user rejected the louder versions as unprofessional and the boxed 3D viewers as ugly. Wanted: minimal chrome, few words, no eyebrow labels, and every project itself made of particles that can be played with. Reference for tone: eugeniagrab.com. Particles of the projects, not flowers.
 
-## Dark appearance
-Page #111519, surface #1a2026, ink #e7edf2, secondary #b1bdc8, blue #9cbed6, line #303a43. Appearance persists. Theme all links, scrollbar, selection, and focus. Use a clear 3px focus outline. Preserve increased contrast, reduced transparency, and reduced-motion behavior.
+## Rules
+- One paper, one ink, one grey (Ember's fire is the one coloured thing). No accent colours, filled buttons, pills, cards or small labels above headings. Colour appears only in the original pictures behind "Show original".
+- Cormorant Garamond for headings (loaded from Google Fonts), Inter for everything else (self-hosted).
+- Actions are underlined text links. The spectacle belongs to the particles, never to the interface.
 
-## Interactions and provenance
-Keep the solid distributed brain puzzle, pause control, drag/keyboard rotation, the city’s assembled/exploded states, top view, reset, project disclosure, and keyboard alternatives. User-started audio retains loading, pause/resume, and failure feedback. All media remain existing assets. Fonts’ original OFL licenses live in public/fonts; third-party-notices.txt records them.
+## Page
+Three screens, chosen by the address. Front (`#`): the shrimp, then one page (`#intro`) with school, organizations, languages, the latest LinkedIn post (`src/profile.js`; one sentence quoted from the post, with a link) and one filled button, "See all my projects" — the only filled button, asked for by the user. Projects (`#projects`): an unboxed 3×3 of turning particle likenesses (`src/Thumb.jsx`), eight projects and Back. Project (`#project/<id>`): the particle object with its views, "Read more", Next. Going to the grid, the particles spread a little and fade; opening a project, they settle in from just outside.
 
-## Content alignment
-PRODUCT.md lists the current source-backed facts and removals. The full Experience detail page still lists Almaden Hacks duties; retain them. Remove historical school/AMC/basketball-role content, but keep the currently listed ACDS award and languages. Use neutral current project summaries without obsolete school associations. Never infer a removed fact from an old source document.
+## The particle world
+- `src/StoryStage.jsx`: one canvas, 170,000 points (60,000 on narrow screens). The section on screen decides the shape; the object is drawn inside that section's `.touch` area, so CSS controls its place.
+- Drag or arrow keys turn the object. The cursor never scatters the points: the user tried that and rejected it. The opening always shows the Capstan-Biped running and jumping, seen from the front-right and a little above, held at that angle, with no ground (`src/gait.js`), labelled as an animation because walking is not validated.
+- First screen: small shrimp cut from a Qi Baishi painting supplied by Mario (`public/images/qi-baishi-shrimp.webp`, `src/shrimp.js`, `src/ShrimpSchool.jsx`; Mario checked the rights and approved its use) dart in from the right on random curves, and the name gathers in their wake (`src/inkName.js`): fine grains of ink settle onto the exact pixels of the real lettering, so it is in its own font and place throughout. Past the middle there is no scripted motion: they follow the cursor or finger, and wander until there is one. The introduction is one scroll down; there the page is kept clear: three small shrimp tag along only while the mouse moves, then swim off the left edge. With animations off the first screen and shrimp are left out.
+- One project per screen; no scrolling list. Drag orbits any way round and holds until you move on; arrow keys orbit too.
+- Ember: a per-pixel flame on a sheet that faces the viewer, sparks as points, pines standing all round it.
+- The page loads `hound-rover.lite.glb` (made by `scripts/lite-glb.mjs`); the full model stays as the download.
+- `src/shapes.js`: models are edge and surface points ("Taken apart" pushes each part outward); photos are stipples that gather on dark areas and edges. Software projects show a symbol built in code (lens, rail yard), never a screenshot or image. Ember is a live wildfire behind a ridge of pines (`src/fire.js`): a noise field decides which rising points show and how hot they look.
+- `src/projects.js`: the words, links and views of each project.
+- The biped, pump, film strip and symbols are drawn in code, not scans or CAD of built hardware.
 
-## Contact action and Weave
-
-Weave shares the existing open project row, with title, date metadata, plain description, contributor credit, and LinkedIn source. Contact uses a dedicated linkedin-connect action: 48px minimum height, 13px/22px padding, 6px corners, mono 13px text. Light: #38627e fill and white text; dark: #9cbed6 fill and #111519 text. Hover darkens/lightens respectively, focus retains the site outline, press moves 1px. This is independent of the older button-primary/link styles.
+## Motion
+- Objects have their own motion: the film ripples and the pump's sound spreads. Motion is calm (Mario, December 4, 2026: the earlier whirl, jitter and burst looked laggy and unclean): no swirling, shimmer or light sweep, and the object stays exactly with the scroll. Shapes are built in a worker (`src/build.js`) so building never stalls an animation.
+- Words on a project rise in; grid items arrive one after another.
+- Animations off or reduced motion: no auto-turn; shapes change at once. Without WebGL the words stand alone, with HOUND's pictures kept.
+- Do not add CSS `scroll-behavior: smooth`.
