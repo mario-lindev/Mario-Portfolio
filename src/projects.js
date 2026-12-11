@@ -1,7 +1,7 @@
 export const LINKEDIN = 'https://www.linkedin.com/in/mario-lin7/';
 const linkedin = [LINKEDIN + 'details/projects/', 'On LinkedIn'];
 
-const dog = {type: 'dog', turn: -.85, tilt: .26, size: 4.6};
+const rover = {type: 'glb', url: '/models/hound-rover.lite.glb', up: -Math.PI / 2, turn: -.7, tilt: .3, size: 4.5};
 const city = {type: 'glb', url: '/models/auquara.glb', turn: .35, tilt: .58, size: 5.3};
 const biped = {type: 'biped', turn: .6, tilt: .08, size: 4.3};
 const pump = {type: 'pump', turn: -.45, tilt: .22, size: 4.8};
@@ -10,7 +10,7 @@ const view = (id, label, shape, extra) => ({id, label, ...shape, ...extra});
 
 export const projects = [
   {id: 'hound', name: 'HOUND', line: 'A Wi-Fi sensing rover for search and rescue. 1st place overall at the Global AI Builder’s Challenge.',
-    views: [view('dog', 'Robot dog', dog), view('apart', 'Taken apart', dog, {explode: .5}), view('photo', 'Photograph', picture('hound.jpg')),
+    views: [view('rover', 'Rover', rover), view('apart', 'Taken apart', rover, {explode: .55}), view('photo', 'Photograph', picture('hound.jpg')),
       view('mission', 'Mission', picture('hound-mission.jpg')), view('sense', 'Wi-Fi sensing', picture('hound-sense.jpg')), view('fusion', 'Sensor fusion', picture('hound-fusion.jpg'))],
     text: ['I built HOUND with Rishith Chennupati and Junsu Park. It is a rover that uses Wi-Fi sensing, with a neural network we wrote from scratch, to look for people trapped behind rubble. It also includes a drone design and a command console.', 'At the Global AI Builder’s Challenge, out of 636 participants, HOUND took 1st Place Overall, Best AI Hardware & Robotics Project, Best AI Engineering, the Organizer’s Favorite Award, and Best Demo & Presentation.', 'The results the team has reported are from simulation. A live wall test is planned.'],
     links: [['https://devpost.com/software/hound-hbuxap', 'Devpost'], ['https://hound-command.vercel.app/', 'Live command console']],

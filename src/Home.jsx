@@ -24,10 +24,12 @@ const NUMBERS = {7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12:
 const Likeness = props => <Suspense fallback={null}><Thumb count={36000} fill={.82} spins={false} {...props}/></Suspense>;
 
 // The two pictures on each work card: as it is, then another way of seeing it.
-const SECOND = {hound: 'apart', capstan: 'apart', work: 'above', signalguard: 'apart'};
+const SECOND = {hound: 'rover', capstan: 'apart', work: 'above', signalguard: 'apart'};
 function faces(project){
   const first = project.views[0], other = project.views.find(v => v.id === SECOND[project.id]) ?? first;
-  const front = <Likeness spec={first}/>;
+  const front = project.id === 'hound'
+    ? <img src="/images/projects/hound.jpg" alt="The HOUND rover on a wooden floor" loading="lazy"/>
+    : <Likeness spec={first}/>;
   return {front, back: <div className="night"><Likeness spec={other} light angle={other === first ? .7 : 0}/></div>};
 }
 

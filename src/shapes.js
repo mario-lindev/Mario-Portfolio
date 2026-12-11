@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshSurfaceSampler} from 'three/addons/math/MeshSurfaceSampler.js';
 import {buildBiped} from './bipedModel.js';
-import {dog, loupe, pump, reel, yard} from './builds.js';
+import {loupe, pump, reel, yard} from './builds.js';
 
 // Every shape is the same number of points, so any one can morph into any other.
 // `tone` is a grey written straight to the screen; `size` is one point's diameter.
@@ -180,7 +180,6 @@ export async function make(n, spec){
   if (spec.type === 'picture') return picture(n, spec.url, spec.cutout);
   if (spec.type === 'biped') return spec.run ? running(n, spec) : model(n, buildBiped().model, spec);
   if (spec.type === 'pump') return model(n, pump(), spec);
-  if (spec.type === 'dog') return model(n, dog(), spec);
   if (spec.type === 'reel') return model(n, reel(), spec);
   if (spec.type === 'loupe') return model(n, loupe(), spec);
   if (spec.type === 'yard') return model(n, yard(), spec);
