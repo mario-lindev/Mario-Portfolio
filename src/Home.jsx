@@ -25,11 +25,12 @@ const Likeness = props => <Suspense fallback={null}><Thumb count={36000} fill={.
 
 // The two pictures on each work card: as it is, then another way of seeing it.
 const SECOND = {hound: 'rover', capstan: 'apart', work: 'above', signalguard: 'apart'};
+// The view on the front of the card, where it is not the first.
+const FIRST = {hound: 'photo'};
 function faces(project){
-  const first = project.views[0], other = project.views.find(v => v.id === SECOND[project.id]) ?? first;
-  const front = project.id === 'hound'
-    ? <img src="/images/projects/hound.jpg" alt="The HOUND rover on a wooden floor" loading="lazy"/>
-    : <Likeness spec={first}/>;
+  const first = project.views.find(v => v.id === FIRST[project.id]) ?? project.views[0];
+  const other = project.views.find(v => v.id === SECOND[project.id]) ?? first;
+  const front = <Likeness spec={first}/>;
   return {front, back: <div className="night"><Likeness spec={other} light angle={other === first ? .7 : 0}/></div>};
 }
 
