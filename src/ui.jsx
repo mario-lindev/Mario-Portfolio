@@ -1,4 +1,4 @@
-import React, {Component, useEffect, useRef, useState} from 'react';
+import React, {Component, useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 export function Icon({name='arrow', size=20, ...props}) {
   const paths = {
@@ -21,10 +21,13 @@ export function Icon({name='arrow', size=20, ...props}) {
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name]}</svg>;
 }
+// A part of the page that does not arrive (a dropped connection, or a page left open while a new version is published)
+// leaves only its own place empty.
 export class SceneBoundary extends Component {
   state = {failed:false};
   static getDerivedStateFromError(){return {failed:true};}
-  render(){return this.state.failed ? this.props.fallback : this.props.children;}
+  componentDidCatch(){this.props.onFail?.();}
+  render(){return this.state.failed ? this.props.fallback ?? null : this.props.children;}
 }
 export function useMotion(){
   const [enabled,setEnabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -34,8 +37,18 @@ export function useMotion(){
     preference.addEventListener('change',update);
     return () => preference.removeEventListener('change',update);
   },[]);
-  useEffect(() => {document.documentElement.dataset.motion = enabled ? 'on' : 'off';},[enabled]);
+  // Before anything is measured or scrolled to: some sections are shorter with animations on.
+  useLayoutEffect(() => {document.documentElement.dataset.motion = enabled ? 'on' : 'off';},[enabled]);
   return [enabled,setEnabled];
+}
+// Phones take the graphics from a page left in the background. Runs `go` in a moment, or once the page is back in
+// view, and returns a way to call it off. A picture may start again `STARTS` times in a row before it gives up.
+export const STARTS = 4;
+export function whenSeen(go){
+  const stop = () => { clearTimeout(soon); document.removeEventListener('visibilitychange', look); };
+  const look = () => { if (document.hidden) return; stop(); go(); };
+  const soon = setTimeout(look, 200); document.addEventListener('visibilitychange', look);
+  return stop;
 }
 export function MusicButton(){
   const audio=useRef(null);

@@ -1,16 +1,15 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import * as THREE from 'three';
 import {gsap} from 'gsap';
-import build from './build.js';
+import build, {hurry} from './build.js';
 import {projects} from './projects.js';
+import {STARTS, whenSeen} from './ui.jsx';
 import {flameGLSL, flameSheet} from './fire.js';
 import {gaitGLSL} from './gait.js';
 
 // One particle world. Whatever section is on screen decides what the points become;
 // they can be turned.
 const PAPER = 0xffffff;
-// The opening holds on the first of these; the rest are built ahead so scrolling never waits.
-const ahead = ['capstan', 'hound', 'proven', 'switchyard', 'work', 'ember', 'signalguard', 'weave'];
 const specOf = (id, viewId) => { const views = projects.find(p => p.id === id).views; return views.find(v => v.id === viewId) ?? views[0]; };
 
 const vertex = `
@@ -62,6 +61,7 @@ export default function StoryStage({story, views, motion, onFail}){
   const host = useRef(null);
   const moving = useRef(motion);
   moving.current = motion;
+  const starts = useRef(1), [start, setStart] = useState(1);
   useEffect(() => {
     const el = host.current, root = story.current;
     let renderer;
@@ -99,11 +99,12 @@ export default function StoryStage({story, views, motion, onFail}){
     // Shapes are built in the shape worker, ahead of being needed.
     const shapes = new Map(), asked = new Set();
     let disposed = false;
-    const want = (id, viewId) => {
+    const want = (id, viewId, first) => {
       const spec = specOf(id, viewId), key = id + ':' + spec.id;
+      if (first && asked.has(key) && !shapes.has(key)) hurry(count, spec);
       if (!asked.has(key)) {
         asked.add(key);
-        build(count, spec).then(shape => {
+        build(count, spec, first ? 0 : 2).then(shape => {
           if (disposed) return;
           shape.act = {reel: 1, pump: 2}[spec.type] ?? 0;
           shape.tilt = spec.tilt ?? 0;
@@ -112,12 +113,19 @@ export default function StoryStage({story, views, motion, onFail}){
             u.rigScale.value = shape.rig.scale; u.rigTurn.value.fromArray(shape.rig.turn);
           }
           shapes.set(key, shape);
-        }).catch(error => { console.warn('Could not draw ' + key, error); asked.delete(key); });
+        }).catch(error => {
+          // Asked for again when someone looks at it. With nothing drawn at all, the pictures take over.
+          console.warn('Could not draw ' + key, error); asked.delete(key);
+          if (!disposed && !shapes.size) onFail();
+        });
       }
       return key;
     };
+    // The one being looked at comes first; the rest are built ahead, so opening them never waits.
+    const open = root.querySelector('[data-stop]')?.dataset.stop;
+    if (open) want(open, views.current[open], true);
+    projects.forEach(({id}) => want(id));
     want('capstan', 'run');
-    ahead.forEach(id => want(id));
 
     // Morph from wherever the points are now to a new shape.
     let current = '', previous = '', goal = {size: .016};
@@ -208,9 +216,8 @@ export default function StoryStage({story, views, motion, onFail}){
       // The section across the middle of the screen is the one being shown.
       const sections = [...root.querySelectorAll('[data-stop]')].filter(s => s.getClientRects().length), middle = innerHeight * .5;
       const here = sections.find(s => { const r = s.getBoundingClientRect(); return r.top <= middle && r.bottom > middle; }) ?? sections[0];
-      // The opening is the biped running and jumping.
       const id = here?.dataset.stop;
-      const target = !here ? '' : id ? want(id, views.current[id]) : want('capstan', 'run');
+      const target = here ? want(id, views.current[id], true) : '';
       const area = here?.querySelector('.touch').getBoundingClientRect();
       const seen = Boolean(area) && Math.min(area.bottom, innerHeight) - Math.max(area.top, 0) > area.height * .3;
       if (seen && target !== current && shapes.has(target)) {
@@ -276,18 +283,24 @@ export default function StoryStage({story, views, motion, onFail}){
       renderer.render(scene, camera);
     };
     gsap.ticker.add(render);
-    const lost = event => { event.preventDefault(); onFail(); };
+    let back;
+    const steady = setTimeout(() => { starts.current = 1; }, 20000);
+    const lost = event => {
+      event.preventDefault(); gsap.ticker.remove(render); clearTimeout(steady);
+      back = whenSeen(() => { if (++starts.current <= STARTS) setStart(n => n + 1); else onFail(); });
+    };
     renderer.domElement.addEventListener('webglcontextlost', lost);
 
     return () => {
-      disposed = true;
+      disposed = true; back?.(); clearTimeout(steady);
       gsap.ticker.remove(render);
       root.removeEventListener('pointerdown', down); root.removeEventListener('mousedown', press); root.removeEventListener('keydown', key);
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       resize.disconnect();
       geometry.dispose(); material.dispose(); blaze.geometry.dispose(); blaze.material.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', lost);
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     };
-  }, [story, views, onFail]);
+  }, [story, views, onFail, start]);
   return <div className="story-canvas" ref={host} aria-hidden="true"/>;
 }

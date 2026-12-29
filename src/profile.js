@@ -1,5 +1,5 @@
 // What the one page after the shrimp says about Mario. Checked against LinkedIn; add nothing unverified.
-// `latestPost` quotes Mario's own words from his newest post about AI (re-checked on LinkedIn on December 9, 2026).
+// `latestPost` quotes Mario's own words from the newest post about AI (re-checked on LinkedIn on December 9, 2026).
 export const latestPost = {
   text: 'ai should be a spark for human curiosity, not a replacement for human judgement.',
   url: 'https://www.linkedin.com/feed/update/urn:li:activity:7534134339526180864/'

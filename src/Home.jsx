@@ -8,7 +8,7 @@ import {Lenticular, Roll, useTilt} from './fx.jsx';
 import Terrain, {place} from './Terrain.jsx';
 import {LINKEDIN, projects} from './projects.js';
 import {languages, latestPost, organizations, school} from './profile.js';
-import {MusicButton} from './ui.jsx';
+import {MusicButton, SceneBoundary} from './ui.jsx';
 import CursorShrimp from './CursorShrimp.jsx';
 import Model from './Model.jsx';
 
@@ -22,7 +22,7 @@ const PAINTING = '/images/qi-baishi-shrimp.webp';
 const out = {target: '_blank', rel: 'noreferrer'};
 const NUMBERS = {7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve'};
 
-const Likeness = props => <Suspense fallback={null}><Thumb count={36000} fill={.82} spins={false} {...props}/></Suspense>;
+const Likeness = props => <SceneBoundary><Suspense fallback={null}><Thumb count={36000} fill={.82} spins={false} {...props}/></Suspense></SceneBoundary>;
 
 // The two pictures on each work card: as it is, then another way of seeing it.
 const SECOND = {hound: 'rover', capstan: 'apart', work: 'above', signalguard: 'apart'};
@@ -80,18 +80,39 @@ function Tile(){
 function Designs({shown, motion}){
   const [at, setAt] = useState(0), [touched, setTouched] = useState(false), box = useRef(null);
   const project = projects[at], next = projects[(at + 1) % projects.length];
+  // It only moves on once there is something to see.
+  const [up, setUp] = useState(false);
+  // Someone who arrives on a project page does not wait for a model they cannot see.
+  const [wanted, setWanted] = useState(shown);
+  useEffect(() => { if (shown) setWanted(true); }, [shown]);
+  // The hero stays put while the page slides over it, so it is told when nobody can see it.
+  const [covered, setCovered] = useState(false);
   useEffect(() => {
-    if (!shown || !motion || touched) return;
+    const look = () => setCovered(scrollY >= box.current.offsetHeight && box.current.offsetHeight > 0);
+    look(); addEventListener('scroll', look, {passive: true}); addEventListener('resize', look);
+    return () => { removeEventListener('scroll', look); removeEventListener('resize', look); };
+  }, [shown]);
+  // The room the model may fill. Narrow windows have the words above it, so it gets what is left between them and the
+  // name. In wide ones it only has to stay clear of the list, and below the menu where that reaches the middle.
+  const free = () => {
+    const picture = box.current?.querySelector('canvas'), words = box.current?.querySelector('.model-tools'), name = box.current?.nextElementSibling, tall = picture?.offsetHeight;
+    if (!tall) return null;
+    if (!matchMedia('(max-width: 900px), (max-height: 480px)').matches) return {from: (innerWidth < 1360 ? 136 : 36) / tall, side: .5 - 150 / innerWidth};
+    const beside = words.offsetLeft + words.offsetWidth <= picture.offsetLeft + 1;
+    return {tight: true, from: beside ? 68 / tall : (words.offsetTop + words.offsetHeight + 6) / tall, to: Math.min(name.offsetTop + name.offsetHeight * .22, innerHeight - 6) / tall};
+  };
+  useEffect(() => {
+    if (!shown || !motion || touched || !up) return;
     const id = setInterval(() => { if (scrollY < innerHeight * .4 && !document.hidden) setAt(n => (n + 1) % projects.length); }, 9000);
     return () => clearInterval(id);
-  }, [shown, motion, touched]);
+  }, [shown, motion, touched, up]);
   const pick = n => { setTouched(true); setAt(n % projects.length); };
   return <div className="designs" ref={box} onPointerDown={() => setTouched(true)} onKeyDown={() => setTouched(true)}>
     <div className="hero-model">
-      <Model id={project.id} name={project.name} motion={motion} lift={.05} back={1.16} after={next.id} fallback={<img src="/images/projects/hound.jpg" alt="The HOUND rover"/>}>
+      {wanted && <Model id={project.id} name={project.name} motion={motion} lift={.05} back={1.16} free={free} covered={covered} after={next.id} onShown={() => setUp(true)} fallback={<Likeness spec={project.views[0]}/>}>
         <a className="design-open" href={'#project/' + project.id}><strong>{project.name}</strong><span>{project.line}</span></a>
         <button type="button" className="link design-next" onClick={() => pick(at + 1)}>Next: {next.name}</button>
-      </Model>
+      </Model>}
     </div>
     <ul className="design-list" aria-label="Show a design">
       {projects.map((p, n) => <li key={p.id}><button type="button" aria-pressed={n === at} onClick={() => pick(n)}>{p.name}</button></li>)}

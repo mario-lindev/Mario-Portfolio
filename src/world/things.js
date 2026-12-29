@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries, toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {buildBiped} from '../bipedModel.js';
 import {ENDS, loupe, pump, reel, track, yard} from '../builds.js';
 import {dress, fire, pebbles, pines, reeds, seeded, stone} from './nature.js';
@@ -34,32 +34,62 @@ function pack(root){
   return root;
 }
 
+// Smooths over edges that bend less than `angle` and keeps the rest sharp. three.js has the same step, but it
+// matches corners as text, which held a phone up for most of a second.
+function creased(g, angle){
+  const at = g.attributes.position, n = at.count, p = new Float32Array(n * 3), flat = new Float32Array(n), out = new Float32Array(n * 3), limit = Math.cos(angle);
+  for (let i = 0; i < n; i++) { p[i * 3] = at.getX(i); p[i * 3 + 1] = at.getY(i); p[i * 3 + 2] = at.getZ(i); }
+  // Which way each triangle faces.
+  for (let t = 0; t < n; t += 3) {
+    const a = t * 3, b = a + 3, c = a + 6, ux = p[c] - p[b], uy = p[c + 1] - p[b + 1], uz = p[c + 2] - p[b + 2], vx = p[a] - p[b], vy = p[a + 1] - p[b + 1], vz = p[a + 2] - p[b + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, k = 1 / (Math.hypot(x, y, z) || 1);
+    flat[t] = x * k; flat[t + 1] = y * k; flat[t + 2] = z * k;
+  }
+  // Corners standing on the same spot are chained together through a table.
+  g.computeBoundingSphere();
+  const fine = 3e4 / (g.boundingSphere.radius || 1), mask = 2 ** Math.ceil(Math.log2(n + 1)) * 2 - 1, head = new Int32Array(mask + 1).fill(-1), next = new Int32Array(n), slot = new Int32Array(n), key = new Int32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const x = key[i * 3] = Math.round(p[i * 3] * fine), y = key[i * 3 + 1] = Math.round(p[i * 3 + 1] * fine), z = key[i * 3 + 2] = Math.round(p[i * 3 + 2] * fine);
+    const h = slot[i] = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & mask; next[i] = head[h]; head[h] = i;
+  }
+  for (let i = 0; i < n; i++) {
+    const f = i - i % 3, a = i * 3; let x = 0, y = 0, z = 0;
+    for (let j = head[slot[i]]; j >= 0; j = next[j]) {
+      const b = j * 3, o = j - j % 3; if (key[a] !== key[b] || key[a + 1] !== key[b + 1] || key[a + 2] !== key[b + 2]) continue;
+      if (flat[f] * flat[o] + flat[f + 1] * flat[o + 1] + flat[f + 2] * flat[o + 2] > limit) { x += flat[o]; y += flat[o + 1]; z += flat[o + 2]; }
+    }
+    const k = 1 / (Math.hypot(x, y, z) || 1); out[a] = x * k; out[a + 1] = y * k; out[a + 2] = z * k;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+}
+
 /* ---------- models that come apart ---------- */
 // Joins a model into one mesh per material. Every point remembers which way its part leaves, so the shader
 // can take the whole thing to pieces without moving a mesh.
 function solid(source, {spread = .7, finish = m => m, limb} = {}){
   source.updateMatrixWorld(true);
   const whole = new THREE.Box3().setFromObject(source), middle = whole.getCenter(new THREE.Vector3());
-  const apart = {value: 0}, groups = new Map(), own = new THREE.Box3(), at = new THREE.Vector3();
+  const apart = {value: 0}, groups = new Map(), own = new THREE.Box3(), wide = new THREE.Box3(), at = new THREE.Vector3();
   source.traverse(o => {
     if (!o.isMesh) return;
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', o.geometry.attributes.position.clone());
     if (o.geometry.attributes.normal) g.setAttribute('normal', o.geometry.attributes.normal.clone());
     if (o.geometry.index) g.setIndex(o.geometry.index);
-    if (!g.attributes.normal) g = toCreasedNormals(g, .6);
     if (g.index) g = g.toNonIndexed();
+    if (!g.attributes.normal) creased(g, .6);
     g.applyMatrix4(o.matrixWorld);
     // Quantized files store whole numbers; plain floats let every part be joined.
     for (const name of ['position', 'normal']) { const a = g.attributes[name]; if (!(a.array instanceof Float32Array) || a.isInterleavedBufferAttribute) { const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); g.setAttribute(name, new THREE.BufferAttribute(f, 3)); } }
     g.computeBoundingBox(); own.copy(g.boundingBox).getCenter(at);
     const n = g.attributes.position.count, away = new Float32Array(n * 3), out = [(at.x - middle.x) * spread, (at.y - whole.min.y) * spread, (at.z - middle.z) * spread];
     for (let i = 0; i < n; i++) away.set(out, i * 3);
+    const moved = new THREE.Vector3(...out); wide.expandByPoint(own.min.add(moved)).expandByPoint(own.max.add(moved));
     g.setAttribute('away', new THREE.BufferAttribute(away, 3));
     if (limb) g.setAttribute('limb', new THREE.BufferAttribute(limb(g, at, o.material), 3));
     const key = signature(o.material); if (!groups.has(key)) groups.set(key, {material: o.material, parts: []}); groups.get(key).parts.push(g);
   });
-  const model = new THREE.Group();
+  const model = new THREE.Group(); model.userData.wide = wide;
   for (const {material, parts} of groups.values()) {
     const mesh = new THREE.Mesh(mergeGeometries(parts), finish(material.clone()));
     parts.forEach(p => p.dispose());
@@ -111,8 +141,9 @@ async function hound({clock, detail}){
 const GAIT = `attribute vec3 away; attribute vec3 limb; uniform float apart, clock, stride; uniform vec2 rigHip, rigKnee, rigAnkle;
 vec2 swing(vec2 v, vec2 joint, float a){ vec2 d = v - joint; return joint + vec2(d.x * cos(a) + d.y * sin(a), -d.x * sin(a) + d.y * cos(a)); }
 float pulse(float s, float a, float b, float c){ return smoothstep(a, b, s) * (1. - smoothstep(b, c, s)); }
-vec3 walk(vec3 q, float solid){
-  float pace = clock * 6.6, phase = pace + step(0., q.x) * 3.14159, s = clamp((mod(clock, 5.) - 3.4) / 1.35, 0., 1.);
+// The side says which leg a point belongs to; a surface direction cannot tell by itself.
+vec3 walk(vec3 q, float side, float solid){
+  float pace = clock * 6.6, phase = pace + side * 3.14159, s = clamp((mod(clock, 5.) - 3.4) / 1.35, 0., 1.);
   float dip = pulse(s, 0., .17, .32) + pulse(s, .72, .86, 1.), air = sin(3.14159 * clamp((s - .22) / .58, 0., 1.));
   float jumping = smoothstep(0., .16, s) * (1. - smoothstep(.84, 1., s)), lift = .5 + .5 * cos(phase - .25);
   // At rest it settles gently on bent knees.
@@ -145,7 +176,8 @@ function capstan({clock, detail}){
   };
   const {model, apart, bounds} = solid(source, {spread: .55, limb, finish: m => { m.roughness *= .8; return m; }});
   const stride = {value: 0}, uniforms = {apart, clock, stride, rigHip: {value: new THREE.Vector2(...joints.hip)}, rigKnee: {value: new THREE.Vector2(...joints.knee)}, rigAnkle: {value: new THREE.Vector2(...joints.ankle)}};
-  moves(model, 'gait', {uniforms, vertex: GAIT, normal: 'objectNormal = walk(objectNormal, 0.);', position: 'transformed = walk(transformed, 1.) + away * apart;'});
+  model.userData.leap = .85;
+  moves(model, 'gait', {uniforms, vertex: GAIT, normal: 'objectNormal = walk(objectNormal, step(0., position.x), 0.);', position: 'transformed = walk(transformed, step(0., position.x), 1.) + away * apart;'});
   const biped = seat(model, bounds, 2.9, 'y'); biped.position.y = top - .035; biped.rotation.y = -.45; g.add(biped);
   return {group: g, apart, stride};
 }

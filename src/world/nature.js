@@ -46,7 +46,8 @@ export function dress(material, key, {uniforms = {}, vertex = '', normal = '', p
 }
 
 /* ---------- water ---------- */
-export const DROPS = 12, ISLES = 9;
+// `BELOW` is the layer for things only the water sees.
+export const DROPS = 12, ISLES = 9, BELOW = 1;
 export function water(size){
   const mesh = new Reflector(new THREE.PlaneGeometry(260, 200), {
     textureWidth: size, textureHeight: size, multisample: 0, clipBias: .001,
@@ -95,12 +96,13 @@ export function water(size){
         }`,
     },
   });
-  mesh.rotation.x = -Math.PI / 2;
+  mesh.rotation.x = -Math.PI / 2; mesh.camera.layers.enable(BELOW);
   return mesh;
 }
 
 /* ---------- stones ---------- */
-const stoneMaterial = dress(new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .92, metalness: 0}), 'stone', {
+// Every stone has its own material, so putting one picture away leaves the others alone. The shader is still shared.
+const stoneMaterial = () => dress(new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .92, metalness: 0}), 'stone', {
   vertex: 'varying vec3 vStone; varying vec3 vUp;', position: 'vStone = (modelMatrix * vec4(position, 1.)).xyz; vUp = normal;',
   fragment: `varying vec3 vStone; varying vec3 vUp; ${NOISE}
     float grain(vec3 p){ return fbm(p * vec3(2.2, 5.5, 2.2)) * .7 + fbm3(p * 9.) * .24; }`,
@@ -136,8 +138,11 @@ export function stone({radius, top, seed, detail = 30, stretch = 1}){
     at.setXYZ(i, x, y, z);
   }
   g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, stoneMaterial);
+  const mesh = new THREE.Mesh(g, stoneMaterial());
   mesh.castShadow = mesh.receiveShadow = true;
+  // The water sees the stone from below, cut open where it meets the surface. The lining, which only the water
+  // sees, keeps the sky and whatever stands on top from showing through.
+  const lining = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: new THREE.Color(.07, .075, .075), side: THREE.BackSide})); lining.layers.set(BELOW); mesh.add(lining);
   return mesh;
 }
 
@@ -149,7 +154,7 @@ export function pebbles(list, seed){
     welded.computeVertexNormals();
     return welded.rotateY(random() * 6).translate(x, y, z);
   });
-  const mesh = new THREE.Mesh(mergeGeometries(parts), stoneMaterial);
+  const mesh = new THREE.Mesh(mergeGeometries(parts), stoneMaterial());
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
@@ -218,15 +223,16 @@ function stick(a, b, r){
 }
 
 /* ---------- fire ---------- */
-// Upright sheets that turn to face the viewer, each burning with its own noise; sparks rise above.
+// Upright sheets that turn to face the viewer, each burning with its own noise; sparks rise above. Both sides are
+// drawn, because the water sees them the other way round. Seen from below they start clear of the stone.
 export function fire(list, clock){
   const group = new THREE.Group();
   const sheet = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);
   list.forEach(([x, y, z, wide, high], i) => {
-    const mesh = new THREE.Mesh(sheet, new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {clock, seed: {value: i * 17.3}, size: {value: new THREE.Vector2(wide, high)}},
+    const mesh = new THREE.Mesh(sheet, new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: {clock, seed: {value: i * 17.3}, size: {value: new THREE.Vector2(wide, high)}},
       vertexShader: `uniform vec2 size; varying vec2 vAt; void main(){ vAt = vec2(position.x * 2., position.y);
-        vec4 root = viewMatrix * modelMatrix * vec4(0., 0., 0., 1.), up = viewMatrix * vec4(0., 1., 0., 0.);
-        gl_Position = projectionMatrix * vec4(root.xyz + vec3(position.x * size.x, 0., .12) + up.xyz * position.y * size.y, 1.); }`,
+        vec4 root = viewMatrix * modelMatrix * vec4(0., 0., 0., 1.), up = viewMatrix * vec4(0., 1., 0., 0.); float below = step(cameraPosition.y, 0.);
+        gl_Position = projectionMatrix * vec4(root.xyz + vec3(position.x * size.x, 0., .12 - .12 * below) + up.xyz * (position.y * size.y + .1 * below), 1.); }`,
       fragmentShader: `uniform float clock, seed; varying vec2 vAt; ${NOISE}
         void main(){
           vec2 p = vAt; float t = clock * 1.5;

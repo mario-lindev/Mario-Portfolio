@@ -41,6 +41,14 @@ function useScreen(){
   return screen;
 }
 
+// The room a solid model may fill: below the menu, and above the words at its foot where the picture is low.
+function room(){
+  const box = document.querySelector('.touch .model'), tall = box?.offsetHeight;
+  if (!tall) return null;
+  const top = box.getBoundingClientRect().top + scrollY, menu = document.querySelector('.nav nav').getBoundingClientRect().bottom + 16;
+  return {from: Math.max(6, menu - top) / tall, to: box.querySelector('.model-tools').offsetTop / tall, tight: tall < 480};
+}
+
 function Chapter({project, views, live, motion, solid, setSolid}){
   const {id, name, line, text, links, files = []} = project;
   const [view, setView] = useState(views.current[id] ?? project.views[0].id);
@@ -52,7 +60,7 @@ function Chapter({project, views, live, motion, solid, setSolid}){
   useEffect(() => () => setSolid(false), []);
   const image = shown.original ?? (!live && project.views.find(v => v.original)?.original);
 
-  return <section id={'chapter-' + id} data-stop={id} className="panel chapter" aria-labelledby={id + '-title'}>
+  return <section id={'chapter-' + id} data-stop={solid ? undefined : id} className="panel chapter" aria-labelledby={id + '-title'}>
     <div className="copy">
       <a className="link back" href="#projects">← All projects</a>
       <h1 id={id + '-title'}>{name}</h1>
@@ -75,7 +83,7 @@ function Chapter({project, views, live, motion, solid, setSolid}){
       </div>
       <a className="link next" href={'#project/' + next.id}>Next: {next.name} →</a>
     </div>
-    {solid ? <div className="touch"><Model id={id} name={name} motion={motion} back={1.05} fallback={image && <img src={image} alt={name}/>}/></div>
+    {solid ? <div className="touch"><Model id={id} name={name} motion={motion} back={1.05} free={room} fallback={<SceneBoundary><Suspense fallback={null}><Thumb spec={shown} count={36000} spins={false}/></Suspense></SceneBoundary>}/></div>
     : <Touch live={live} label={name + ' drawn in particles, ' + shown.label}>
         {image && (original || !live) && <img src={image} alt={name + ', ' + shown.label} loading="lazy"/>}
       </Touch>}
@@ -113,21 +121,30 @@ function App(){
   const [motion, setMotion] = useMotion();
   const [failed, setFailed] = useState(false);
   // The solid view has a scene of its own, so the particles rest while it is open.
-  const [solid, setSolid] = useState(false);
+  // Kept as that project's id, so the next project never starts by building one.
+  const [solid, setSolid] = useState(null);
   const screen = useScreen();
   const stage = useRef(null);
   const views = useRef({});
   const live = !failed;
   const fail = useCallback(() => setFailed(true), []);
   const home = screen.name === 'home';
+  // The particle drawings get ready in the background once the front page has settled, then stay, so a project
+  // opens with its drawing in place.
+  const [staged, setStaged] = useState(!home);
+  useEffect(() => {
+    if (!home) { setStaged(true); return; }
+    const id = setTimeout(() => setStaged(true), 5000);
+    return () => clearTimeout(id);
+  }, [home]);
 
   return <div className={'portfolio' + (live ? '' : ' is-static')}>
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); stage.current.focus(); }}>Skip to content</a>
     <Nav home={home}/>
 
     <main id="main" ref={stage} tabIndex={-1}>
-      {live && !home && !solid && <div className="stage">
-        <SceneBoundary fallback={null}><Suspense fallback={null}><StoryStage story={stage} views={views} motion={motion} onFail={fail}/></Suspense></SceneBoundary>
+      {live && staged && <div className="stage">
+        <SceneBoundary onFail={fail}><Suspense fallback={null}><StoryStage story={stage} views={views} motion={motion} onFail={fail}/></Suspense></SceneBoundary>
       </div>}
 
       {/* The front page stays in place while the projects are open, so the music carries on. */}
@@ -138,7 +155,7 @@ function App(){
         <ul>
           {projects.map((project, i) => <li key={project.id} style={{'--i': i}}>
             <a href={'#project/' + project.id}>
-              <Suspense fallback={<canvas aria-hidden="true"/>}><Thumb spec={likeness(project)}/></Suspense>
+              <SceneBoundary fallback={<canvas aria-hidden="true"/>}><Suspense fallback={<canvas aria-hidden="true"/>}><Thumb spec={likeness(project)}/></Suspense></SceneBoundary>
               <span>{project.name}</span>
             </a>
           </li>)}
@@ -146,7 +163,7 @@ function App(){
         </ul>
       </section>}
 
-      {screen.name === 'project' && <Chapter key={screen.project.id} project={screen.project} views={views} live={live} motion={motion} solid={solid} setSolid={setSolid}/>}
+      {screen.name === 'project' && <Chapter key={screen.project.id} project={screen.project} views={views} live={live} motion={motion} solid={solid === screen.project.id} setSolid={on => setSolid(on ? screen.project.id : null)}/>}
     </main>
   </div>;
 }

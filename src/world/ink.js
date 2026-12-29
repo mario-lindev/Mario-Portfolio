@@ -67,20 +67,25 @@ function scatter(mesh, count, random){
   return g;
 }
 
-// Prepares a finished model. Stones stay stone. Returns the parts that ink cannot draw (glass, fire, rings).
+// Prepares a finished model. Stones stay stone. Returns the parts that ink cannot draw (glass, fire, sparks, rings)
+// and how high it reaches: as it stands, taken apart, and running; `wide` is the ground its loose parts take up.
 export function inkable(group, ink, total, random){
   group.updateMatrixWorld(true);
-  const solid = [], other = [], done = new Set(), size = new THREE.Vector3(), scale = new THREE.Vector3();
+  const solid = [], other = [], done = new Set(), size = new THREE.Vector3(), scale = new THREE.Vector3(), own = new THREE.Box3(), top = {still: 0, apart: 0, run: 0}; let leap = 0;
   group.traverse(o => {
-    if (!o.isMesh) return;
+    const {wide} = o.userData; if (wide) { top.wide = own.clone().copy(wide).applyMatrix4(o.matrixWorld); top.apart = top.wide.max.y; leap = (o.userData.leap ?? 0) * o.getWorldScale(scale).y; }
+    if (o.isPoints) { other.push(o); return; }
+    if (!o.isMesh || !o.layers.isEnabled(0)) return;
     if (!o.material.isMeshStandardMaterial || o.isInstancedMesh || o.geometry.isInstancedBufferGeometry || o.material.transparent) { other.push(o); return; }
     if (Object.hasOwn(o.material, 'customProgramCacheKey') && o.material.customProgramCacheKey() === 'stone') return;
     o.geometry.computeBoundingBox(); o.geometry.boundingBox.getSize(size).multiply(o.getWorldScale(scale));
     // Big parts get more ink, small ones enough to be read.
     solid.push([o, Math.sqrt(size.x * size.y + size.y * size.z + size.z * size.x) + .02]);
+    top.still = Math.max(top.still, own.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).max.y);
   });
+  top.run = top.still + leap;
   const all = solid.reduce((n, [, w]) => n + w, 0);
   const points = solid.map(([mesh, weight]) => { const p = new THREE.Points(scatter(mesh, Math.ceil(total * weight / all), random), inkFor(mesh.material, ink)); p.frustumCulled = false; return [mesh, p]; });
   points.forEach(([mesh, p]) => { mesh.add(p); if (!done.has(mesh.material)) { done.add(mesh.material); erasable(mesh.material, ink); } });
-  return {solid: solid.map(([mesh]) => mesh), points: points.map(([, p]) => p), other};
+  return {solid: solid.map(([mesh]) => mesh), points: points.map(([, p]) => p), other, top};
 }

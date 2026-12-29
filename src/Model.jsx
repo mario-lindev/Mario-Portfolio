@@ -1,34 +1,55 @@
 // A solid model to turn, take apart and look through: under the cursor it is ink. A new `id` turns one model
 // into the next. Used in the hero and as one more view on each project page.
 import React, {useEffect, useRef, useState} from 'react';
+import {STARTS, whenSeen} from './ui.jsx';
 
 const KEYS = {ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1]};
 
-export default function Model({id, name, motion, lift, back, after, fallback = null, children}){
-  const canvas = useRef(null), model = useRef(null), start = useRef(motion);
-  const [can, setCan] = useState(null), [failed, setFailed] = useState(false), [apart, setApart] = useState(false), [run, setRun] = useState(false);
-  start.current = motion;
-  const first = useRef(id);
+// `after` is the design that comes next, built ahead of time. `onShown` is called once there is something to see.
+export default function Model({id, name, motion, lift, back, free, after, covered = false, onShown, fallback = null, children}){
+  const canvas = useRef(null), words = useRef(null), model = useRef(null), now = useRef(null), starts = useRef(1);
+  const [can, setCan] = useState(null), [apart, setApart] = useState(false), [run, setRun] = useState(false);
+  const [start, setStart] = useState(1), [failed, setFailed] = useState(false), [missing, setMissing] = useState(null);
+  now.current = {id, motion, after, covered, onShown};
   useEffect(() => {
-    let gone = false, made;
+    let gone = false, made, soon, steady, back;
+    const fail = () => { if (gone) return; model.current = null; clearTimeout(soon); made?.dispose(); made = null; setFailed(true); now.current.onShown?.(); };
+    const again = () => { if (++starts.current <= STARTS) setStart(n => n + 1); else fail(); };
+    // Built while the current one stands still and is being looked at, not while the ink is in the air or the page moves.
+    const ahead = () => { if (scrollY > innerHeight * .4) soon = setTimeout(ahead, 800); else if (now.current.after) made.prepare(now.current.after); };
     import('./world/scene.js').then(({createModel}) => {
       if (gone) return;
-      made = createModel(canvas.current, {id: first.current, motion: start.current, lift, back, onReady: parts => { model.current = made; made.motion(start.current); setCan(parts); setApart(false); setRun(false); if (after) made.prepare(after); }, onFail: () => { model.current = null; setFailed(true); }});
-    }).catch(error => { console.warn('The model could not start', error); if (!gone) setFailed(true); });
-    return () => { gone = true; model.current = null; made?.dispose(); };
-  }, []);
-  useEffect(() => { if (!model.current) return; model.current.change(id); setCan(parts => parts?.id === id ? parts : {}); }, [id, !!can]);
+      const {id, motion, covered} = now.current;
+      made = model.current = createModel(canvas.current, {id, motion, lift, back, free,
+        onReady: parts => {
+          setCan(parts); setApart(false); setRun(false); setMissing(null); now.current.onShown?.();
+          clearTimeout(soon); soon = setTimeout(ahead, 2400); steady ??= setTimeout(() => { starts.current = 1; }, 20000);
+        },
+        onLost: () => { model.current = null; clearTimeout(soon); clearTimeout(steady); setCan(null); back = whenSeen(again); },
+        onMissing: id => { setMissing(id); now.current.onShown?.(); }, onFail: fail});
+      made.cover(covered);
+    }).catch(error => { console.warn('The model could not start', error); fail(); });
+    return () => { gone = true; clearTimeout(soon); clearTimeout(steady); back?.(); model.current = null; made?.dispose(); };
+  }, [start]);
+  // The state is cleared first: `change` answers at once for a model that is already standing there.
+  useEffect(() => { if (!model.current) return; setCan(parts => parts && (parts.id === id ? parts : {})); setApart(false); setRun(false); model.current.change(id); }, [id]);
   useEffect(() => { model.current?.motion(motion); }, [motion]);
+  useEffect(() => { model.current?.cover(covered); }, [covered]);
+  useEffect(() => { const watch = new ResizeObserver(() => model.current?.fit()); watch.observe(words.current); return () => watch.disconnect(); }, []);
 
   const set = (open, going) => { setApart(open); setRun(going); model.current?.apart(open); model.current?.stride(going); };
   const key = event => { const by = KEYS[event.key]; if (by && model.current) { event.preventDefault(); model.current.turn(...by); } };
-  if (failed) return <div className="model">{fallback}<div className="model-tools">{children}</div></div>;
-  return <div className={'model' + (can ? ' is-ready' : '')}>
-    <canvas ref={canvas} tabIndex={0} role="application" aria-label={name + ' as a solid model. Drag or use the arrow keys to turn it.'} onKeyDown={key}/>
-    <div className="model-tools">
+  // Without its solid model a project is still drawn, in particles.
+  const drawn = failed || missing === id;
+  return <div className={'model' + (can && !drawn ? ' is-ready' : '')}>
+    {!failed && <canvas key={start} ref={canvas} tabIndex={drawn ? -1 : 0} role="application" aria-label={name + ' as a solid model. Drag or use the arrow keys to turn it.'} onKeyDown={key}
+      // A mouse drag should not leave the arrow keys with the model instead of the page.
+      onMouseDown={event => event.preventDefault()}/>}
+    {drawn && <div className="model-drawn">{fallback}</div>}
+    <div className="model-tools" ref={words}>
       {children}
-      {can?.apart && <button type="button" className="link" aria-pressed={apart} onClick={() => set(!apart, false)}>{apart ? 'Put it back' : 'Take it apart'}</button>}
-      {can?.stride && <button type="button" className="link" aria-pressed={run} onClick={() => set(false, !run)}>{run ? 'Stand still' : 'Make it run'}</button>}
+      {!drawn && can?.apart && <button type="button" className="link" aria-pressed={apart} onClick={() => set(!apart, false)}>{apart ? 'Put it back' : 'Take it apart'}</button>}
+      {!drawn && can?.stride && <button type="button" className="link" aria-pressed={run} onClick={() => set(false, !run)}>{run ? 'Stand still' : 'Make it run'}</button>}
       {run && <p className="note">An animation of the concept. Walking has not been validated.</p>}
     </div>
   </div>;

@@ -16,14 +16,18 @@ typography:
 
 A full-screen island world after rishithc.com was tried and rejected: it copied that site's flow and removed what was Mario's own. The black-on-white page below is the base again. Do not replace it wholesale; add to it.
 
-- Hero: the lenticular card is gone at his request. In its place all nine designs stand, one at a time, as a solid model on a stone in water that fades into the white page (`src/Model.jsx`, `src/world/`). The cursor is a lens that shows the model in ink particles. Choosing another project lets the ink loose in a vortex and gathers it as the next one. It moves on by itself every nine seconds until someone takes over.
+- Hero: the lenticular card is gone at Mario's request. In its place all nine designs stand, one at a time, as a solid model on a stone in water that fades into the white page (`src/Model.jsx`, `src/world/`). The cursor is a lens that shows the model in ink particles. Choosing another project lets the ink loose in a vortex and gathers it as the next one. It moves on by itself every nine seconds until someone takes over.
 - `ink.js` scatters points over each surface and lets them ride the same shader movements; `scene.js` runs the change; `things.js` holds the models; `nature.js` the water, stones, reeds, pines and fire. HOUND is the team's CAD and Auquara the competition model; the rest are drawn in code. "Make it run" always shows the note that walking is not validated.
-- Project pages stay particles, with "Solid" as one more view.
+- Room: the camera steps back until a model fits between the words and the name (`free` in `Home.jsx` and `room` in `main.jsx` measure it, `framing` in `scene.js` uses it), also taken apart and in mid-jump. On computers a model at rest keeps its own fixed view. Check phones at the height Safari leaves with its bars showing: 375×553 and 390×664, not the full screen. A phone on its side has the words on the left and the model and name on the right.
+- Hands: a drag turns the model and a press stops it. Only a mouse tilts it; a finger going up or down scrolls the page, and two fingers are left to the browser.
+- When it cannot be shown: a design whose file does not arrive, a browser without 3D and a machine that can hardly draw all get the project's particle likeness instead, and the list keeps working. Graphics taken back by a phone start again, up to four times in a row.
+- What rests: nothing is drawn while the page covers the hero; the next design is built only while the current one stands still; belt pictures wait until their section is near and are shared between the belt's two copies; `build.js` lets whatever is on screen go first. The hero gives up some sharpness only if that makes it faster.
+- Project pages stay particles, with "Solid" as one more view. The particle stage gets ready five seconds after the front page and then stays, so a project opens with its drawing in place.
 - Less scrolling: "Where I put my hours" plays on arrival in one screen instead of being pinned for three; the other sections are tighter; the project grid fits one screen on a computer.
 
 # Earlier front page: black on white, after orangepanda.nl (December 4, 2026)
 
-Mario asked for the front page to take the theme, animations and cursor behaviour of orangepanda.nl with his own content. Only the style is borrowed: code, pictures, wording and logo are our own. Not yet published.
+Mario asked for the front page to take the theme, animations and cursor behaviour of orangepanda.nl with Mario's own content. Only the style is borrowed: code, pictures, wording and logo are our own. Not yet published.
 
 - Front (`src/Home.jsx`, `src/theme.css`): loader with a counter (first visit); hero with headline, a lenticular card that follows the cursor (HOUND photo / Qi Baishi shrimp), and “Mario Lin” in Cormorant along the bottom; black section with a contour drawing (not a map) and two white lists; column of eight lenticular work cards; facts and latest post with a spinning card; HOUND picture strip; language cards on a counter; links; closing call and footer.
 - Black menu floating top right on every screen. White paper, black Inter 700 headings; one easing, `cubic-bezier(.625,.05,0,1)`.
