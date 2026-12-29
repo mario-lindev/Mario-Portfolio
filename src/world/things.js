@@ -306,17 +306,16 @@ function weave({clock, detail}){
   return {group: g, tick(){ spools.forEach(s => { s.rotation.z = -clock.value * .5; }); }};
 }
 
-// Where each stone stands, wide screens then tall ones, and how the camera looks at it:
-// [turn, height angle, distance, what height to look at]; `tallTurn` replaces the first two
-// on tall screens, and may stand further back.
+
+// view: [turn, height angle, distance, what height to look at]; size: the stone's radius; reeds: clumps of [x, z, how many, height].
 export const THINGS = {
-  hound: {make: hound, at: [-6.4, 4.4], tall: [-2.9, 6.6], view: [.34, .24, 9.2, 1], size: 2.7, reach: 2.2},
-  bob: {make: bob, at: [-.4, 6.9], tall: [2.7, 7.6], view: [.18, .17, 7.6, 1.25], size: 2, reach: 2.4},
-  capstan: {make: capstan, at: [5.9, 5], tall: [-.1, 1.4], tallTurn: [0, .13], view: [-.36, .13, 8.6, 1.8], size: 1.7, reach: 3.5},
-  signalguard: {make: signalguard, at: [-10.2, -2.4], tall: [-4.3, -.4], tallTurn: [-.3, .2], view: [.36, .2, 8.4, 1.15], size: 2.2, reach: 2.4},
-  proven: {make: proven, at: [-4.3, -1.6], tall: [3.9, .9], tallTurn: [.45, .12], view: [.2, .12, 7.4, 1.4], size: 1.6, reach: 2.6},
-  switchyard: {make: switchyard, at: [10, -2.2], tall: [-.3, -5.6], tallTurn: [.08, .7, 1.22], view: [-.5, .42, 10.4, .7], size: 3.1, reach: 1.4},
-  weave: {make: weave, at: [-9.6, -11], tall: [-5, -8.6], tallTurn: [-.3, .16, 1.12], view: [.22, .14, 9.8, 1.5], size: 2.7, reach: 2.6},
-  work: {make: auquara, at: [1.6, -6], tall: [4.6, -7.4], tallTurn: [.3, .46], view: [-.25, .46, 11.5, .5], size: 3.4, reach: 2},
-  ember: {make: ember, at: [10.6, -11.5], tall: [0, -14], tallTurn: [0, .4, 1.1], view: [-.3, .15, 10.4, 1.6], size: 2.8, reach: 3.3},
+  hound: {make: hound, view: [.34, .24, 9.2, 1], size: 2.7, reeds: [[-2.6, 1, 34, 1.1], [2.75, .7, 22, .8]]},
+  bob: {make: bob, view: [.18, .17, 7.6, 1.25], size: 2, reeds: [[-2.1, .3, 30, 1]]},
+  capstan: {make: capstan, view: [-.36, .13, 8.6, 1.8], size: 1.7, reeds: [[1.6, .5, 26, 1.2]]},
+  signalguard: {make: signalguard, view: [.36, .2, 8.4, 1.15], size: 2.2, reeds: [[2.35, -.3, 34, 1.3]]},
+  proven: {make: proven, view: [.2, .12, 7.4, 1.4], size: 1.6, reeds: [[-1.6, .2, 24, 1.1]]},
+  switchyard: {make: switchyard, view: [-.5, .42, 10.4, .7], size: 3.1, reeds: [[-3.2, .7, 26, .9]]},
+  weave: {make: weave, view: [.22, .14, 9.8, 1.5], size: 2.7, reeds: [[2.7, .5, 34, 1.2]]},
+  work: {make: auquara, view: [-.25, .46, 11.5, .5], size: 3.4},
+  ember: {make: ember, view: [-.3, .15, 10.4, 1.6], size: 2.8, reeds: [[-2.9, .6, 40, 1.3]]},
 };

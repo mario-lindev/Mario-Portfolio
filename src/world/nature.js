@@ -1,4 +1,4 @@
-// The landscape: still water, ink mountains in mist, stones, reeds, pines and a fire.
+// The landscape: still water, stones, reeds, pines and a fire.
 import * as THREE from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {mergeGeometries, mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -97,60 +97,6 @@ export function water(size){
   });
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
-}
-
-/* ---------- mountains ---------- */
-// Each range is one sheet: a ridge line, dark along its crest and lost in mist below, with dry brushwork down the slopes.
-export function mountains(renderer, across){
-  const group = new THREE.Group();
-  const ranges = [
-    {z: -46, height: 6, tone: .62, seed: 11, wide: .06},
-    {z: -62, height: 11.5, tone: .4, seed: 47, wide: .045},
-    {z: -84, height: 18, tone: .2, seed: 83, wide: .034}];
-  // Painted once into a picture each; the brushwork is far too slow to repeat every frame.
-  const easel = new THREE.Camera(), frame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1)), studio = new THREE.Scene(); frame.frustumCulled = false; studio.add(frame);
-  ranges.forEach(({z, height, tone, seed, wide}, i) => {
-    const span = 130 - z;
-    const material = new THREE.ShaderMaterial({transparent: true, depthWrite: false, fog: false,
-      uniforms: {height: {value: height}, tone: {value: tone}, seed: {value: seed}, wide: {value: wide}, mist: {value: MIST}},
-      vertexShader: `varying vec2 vAt; uniform float height; void main(){ vAt = vec2(uv.x - .5, uv.y) * vec2(${span}., height * 2.); gl_Position = vec4(uv * 2. - 1., 0., 1.); }`,
-      fragmentShader: `uniform float height, tone, seed, wide; uniform vec3 mist; varying vec2 vAt; ${NOISE}
-        float ridge(float x){
-          float n = fbm(vec3(x * wide, seed, 0.)), sharp = 1. - abs(noise3(vec3(x * wide * 2.3, seed + 9., 0.)) * 2. - 1.);
-          float crag = 1. - abs(noise3(vec3(x * wide * 7., seed + 3., 2.)) * 2. - 1.);
-          return height * (smoothstep(.22, .78, n) * .85 + sharp * sharp * .2 + crag * .09 + fbm(vec3(x * .9, seed, 4.)) * .1);
-        }
-        void main(){
-          float top = ridge(vAt.x), below = top - vAt.y;
-          float edge = smoothstep(0., fwidth(below) * 1.5 + .02, below);
-          if (edge <= 0.) { gl_FragColor = vec4(pow(mist, vec3(1. / 2.2)), 0.); return; }
-          float depth = clamp(below / top, 0., 1.), k = 12. / height;
-          // Folds of rock: warped ridged noise, so spurs branch down from the crest and one side of each is in shadow.
-          vec2 p = vec2(vAt.x, vAt.y) * k; vec2 warp = vec2(fbm(vec3(p * .35, seed)), fbm(vec3(p * .35 + 20., seed))) - .5;
-          vec2 q = vec2(p.x * .55 + warp.x * 1.5 + sin(p.x * .4 + seed) * p.y * .16, p.y * .2 + warp.y * .8);
-          float a = fbm(vec3(q, seed + 2.)), b = fbm(vec3(q + vec2(.09, .035), seed + 2.));
-          float spur = 1. - abs(noise3(vec3(q * 1.6, seed + 6.)) * 2. - 1.);
-          float shade = clamp((a - b) * 7. + .32, 0., 1.);
-          float dry = smoothstep(.45, .7, fbm(vec3(p.x * 4., p.y * 2.4, seed + 5.)));
-          float ink = exp(-below * k * .9) * .45 + shade * .8 + pow(spur, 6.) * .3 + dry * .22 * shade + .1;
-          ink *= tone * pow(1. - depth, .85);
-          gl_FragColor = vec4(mix(mist, vec3(.035, .05, .058), clamp(ink * 1.25, 0., .92)), edge * smoothstep(1., .55, depth));
-          gl_FragColor.a *= smoothstep(.5, .4, abs(vAt.x) / ${span}.);
-          gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(1. / 2.2));
-        }`, blending: THREE.NoBlending});
-    const canvas = new THREE.WebGLRenderTarget(across, Math.round(across / 7), {depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
-    frame.material = material; renderer.setRenderTarget(canvas); renderer.setClearColor(MIST, 0); renderer.clear(); renderer.render(studio, easel); renderer.setRenderTarget(null); material.dispose();
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(span, height * 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {map: {value: canvas.texture}},
-      vertexShader: 'varying vec2 vAt; void main(){ vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform sampler2D map; varying vec2 vAt; void main(){ vec4 c = texture2D(map, vAt); if (c.a < .004) discard; gl_FragColor = vec4(pow(c.rgb, vec3(2.2)), c.a);
-        #include <colorspace_fragment>
-      }`}));
-    sheet.userData.canvas = canvas;
-    sheet.position.set(0, height, z); sheet.renderOrder = -3 + (ranges.length - 1 - i) * .1; sheet.frustumCulled = false;
-    group.add(sheet);
-  });
-  frame.geometry.dispose();
-  return group;
 }
 
 /* ---------- stones ---------- */
