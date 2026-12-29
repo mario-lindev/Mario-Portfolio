@@ -2,8 +2,9 @@ import React, {Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, 
 import {createRoot} from 'react-dom/client';
 import './site.css';
 import './theme.css';
+import './world/world.css';
 import {SceneBoundary, useMotion} from './ui.jsx';
-import Home from './Home.jsx';
+import Front from './Front.jsx';
 import {Roll} from './fx.jsx';
 import {LINKEDIN, projects} from './projects.js';
 
@@ -18,11 +19,13 @@ const Out = ({href, children}) => <a className="link" href={href} target="_blank
 const Touch = ({label, live, children}) => <div className="touch" tabIndex={live ? 0 : undefined} role={live ? 'application' : undefined}
   aria-label={live ? label + '. Drag or use the arrow keys to orbit it.' : undefined}>{children}</div>;
 
-// The address says which screen: the front page, the grid, or one project.
+// The address says which screen: the water (and where in it), the grid, or one project in particles.
 function screenFor(hash){
   if (hash === '#projects') return {name: 'grid'};
-  const project = hash.startsWith('#project/') && projects.find(p => p.id === hash.slice(9));
-  return project ? {name: 'project', project} : {name: 'home'};
+  const [kind, id] = hash.slice(1).split('/'), project = projects.find(p => p.id === id);
+  if (kind === 'particles' && project) return {name: 'project', project};
+  if (kind === 'project' && project) return {name: 'home', place: id};
+  return {name: 'home', place: hash === '#about' || hash === '#contact' ? 'about' : null};
 }
 function useScreen(){
   const [screen, setScreen] = useState(() => screenFor(location.hash));
@@ -52,7 +55,7 @@ function Chapter({project, views, live}){
 
   return <section id={'chapter-' + id} data-stop={id} className="panel chapter" aria-labelledby={id + '-title'}>
     <div className="copy">
-      <a className="link back" href="#projects">← All projects</a>
+      <a className="link back" href={'#project/' + id}>← Back to the water</a>
       <h1 id={id + '-title'}>{name}</h1>
       <p>{line}</p>
       {live && project.views.length > 1 && <div className="choices" role="group" aria-label={name + ' views'}>
@@ -70,7 +73,7 @@ function Chapter({project, views, live}){
           {files.map(([href, label]) => <a key={href} className="link" href={href} download>{label}</a>)}
         </div>
       </div>
-      <a className="link next" href={'#project/' + next.id}>Next: {next.name} →</a>
+      <a className="link next" href={'#particles/' + next.id}>Next: {next.name} →</a>
     </div>
     <Touch live={live} label={name + ' drawn in particles, ' + shown.label}>
       {image && (original || !live) && <img src={image} alt={name + ', ' + shown.label} loading="lazy"/>}
@@ -79,31 +82,14 @@ function Chapter({project, views, live}){
 }
 
 // The floating black menu.
-function Nav({home}){
-  const [open, setOpen] = useState(false);
-  const [down, setDown] = useState(false);
-  useEffect(() => {
-    const scrolled = () => setDown(scrollY > 120), close = () => setOpen(false);
-    scrolled();
-    addEventListener('scroll', scrolled, {passive: true}); addEventListener('hashchange', close);
-    return () => { removeEventListener('scroll', scrolled); removeEventListener('hashchange', close); };
-  }, []);
-  return <header className="nav">
-    <div className={'nav-panel' + (home && !down ? '' : ' is-compact') + (open ? ' is-open' : '')}>
-      <nav aria-label="Main navigation">
-        <a className="button" href="#work"><Roll>Work</Roll></a>
-        <a className="button" href={RESUME}><Roll>Résumé</Roll></a>
-        <a className="button light" href={LINKEDIN} target="_blank" rel="noreferrer"><Roll>Connect</Roll></a>
-        <button type="button" className="burger" aria-expanded={open} aria-controls="menu" aria-label="Menu" onClick={() => setOpen(o => !o)}><span/><span/></button>
-      </nav>
-      <div className="nav-menu" id="menu" inert={!open}><div>
-        {[['#projects', 'All projects'], ['#about', 'About'], ['#contact', 'Contact']].map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)}><Roll>{label}</Roll></a>)}
-      </div></div>
-      <p className="nav-about"><span>Ninth grader at Leland High School, building robots and software in San Jose.</span></p>
-    </div>
-    <a className="nav-tile" href="#"><span className="mark" aria-hidden="true"/>Mario Lin</a>
-  </header>;
-}
+const Nav = () => <header className="nav">
+  <nav className="nav-panel" aria-label="Main navigation">
+    <a className="button" href="#about"><Roll>About</Roll></a>
+    <a className="button" href="#projects"><Roll>Particles</Roll></a>
+    <a className="button" href={RESUME}><Roll>Résumé</Roll></a>
+    <a className="button light" href={LINKEDIN} target="_blank" rel="noreferrer"><Roll>Connect</Roll></a>
+  </nav>
+</header>;
 
 function App(){
   const [motion, setMotion] = useMotion();
@@ -117,26 +103,26 @@ function App(){
 
   return <div className={'portfolio' + (live ? '' : ' is-static')}>
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); stage.current.focus(); }}>Skip to content</a>
-    <Nav home={home}/>
+    <Nav/>
 
     <main id="main" ref={stage} tabIndex={-1}>
-      {live && <div className="stage">
+      {live && !home && <div className="stage">
         <SceneBoundary fallback={null}><Suspense fallback={null}><StoryStage story={stage} views={views} motion={motion} onFail={fail}/></Suspense></SceneBoundary>
       </div>}
 
-      {/* The front page stays in place while the projects are open, so the music carries on. */}
-      <Home shown={home} motion={motion} setMotion={setMotion}/>
+      {/* The world stays in place while the particle drawings are open, so the music carries on. */}
+      <Front shown={home} place={screen.place ?? null} motion={motion} setMotion={setMotion}/>
 
       {screen.name === 'grid' && <section className="gallery" aria-labelledby="gallery-title">
-        <h1 id="gallery-title" className="unseen">All projects</h1>
+        <h1 id="gallery-title" className="unseen">All projects in particles</h1>
         <ul>
           {projects.map((project, i) => <li key={project.id} style={{'--i': i}}>
-            <a href={'#project/' + project.id}>
+            <a href={'#particles/' + project.id}>
               <Suspense fallback={<canvas aria-hidden="true"/>}><Thumb spec={likeness(project)}/></Suspense>
               <span>{project.name}</span>
             </a>
           </li>)}
-          <li style={{'--i': projects.length}}><a className="gallery-back" href="#work">← Back</a></li>
+          <li style={{'--i': projects.length}}><a className="gallery-back" href="#">← Back</a></li>
         </ul>
       </section>}
 

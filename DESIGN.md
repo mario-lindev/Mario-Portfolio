@@ -12,7 +12,18 @@ typography:
     fontFamily: 'Inter, Helvetica Neue, sans-serif'
 ---
 
-# Design: black on white, after orangepanda.nl (December 4, 2026)
+# Design: islands in an ink-wash landscape (December 28, 2026)
+
+Mario asked for the best ideas of rishithc.com (one spatial scene that holds every project, crisp 3D models, choosing a project moves you inside the scene) and for far less scrolling. The ideas are borrowed; the scene, models, code and wording are our own. The lenticular hero card was removed at his request.
+
+- `src/Front.jsx`, `src/world/`: one full-screen WebGL scene that never scrolls. Nine stones in still water under ink mountains, one project on each. `#project/<id>` flies the camera there, `#about` looks out at the mountains, `#particles/<id>` and `#projects` are the earlier particle drawings.
+- `things.js`: the models and where they stand (`at` wide, `tall` phones). HOUND is the team's CAD, Auquara the competition model; the rest are drawn in code. "Take it apart" is done in the shader. "Make it run" always shows the note that walking is not validated.
+- `nature.js`: water (one planar reflection, ripples from the pointer), mountains painted once into textures, stones, reeds, pines, fire. `scene.js`: camera, light, pointer, frame loop; it lowers the pixel ratio if frames are slow.
+- Ink, paper and grey for the landscape; colour belongs to the models. Mario Lin and project names in Cormorant, everything else Inter.
+- `public/images/world.jpg` is a still of the scene, shown while it loads and when WebGL is missing. Retake it when the scene changes.
+- Do not bring back long scrolling pages.
+
+# Earlier front page: black on white, after orangepanda.nl (December 4, 2026)
 
 Mario asked for the front page to take the theme, animations and cursor behaviour of orangepanda.nl with his own content. Only the style is borrowed: code, pictures, wording and logo are our own. Not yet published.
 

@@ -9,7 +9,7 @@ function add(group, geometry, color, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0
 const Q = Math.PI / 2;
 
 // SignalGuard: a water pump, with the sound it gives off.
-export function pump(){
+export function pump(sound = true){
   const g = new THREE.Group(), steel = 0x6f7478, body = 0x55704a, dark = 0x2f3336;
   add(g, new THREE.TorusGeometry(.62, .3, 28, 72), body, [-1, 0, 0]);
   add(g, new THREE.CylinderGeometry(.6, .6, .5, 48), body, [-1, 0, 0], [Q, 0, 0]);
@@ -26,7 +26,7 @@ export function pump(){
   add(g, new THREE.BoxGeometry(.55, .28, .5), body, [.7, .68, 0]);
   add(g, new THREE.BoxGeometry(3.4, .16, 1.15), dark, [.1, -.98, 0]);
   [-1, .5, 1.3].forEach(x => add(g, new THREE.BoxGeometry(.3, .45, .8), steel, [x, -.7, 0]));
-  [1.2, 1.55, 1.9].forEach(r => add(g, new THREE.TorusGeometry(r, .012, 6, 120, Math.PI * .7), 0x8a7a2c, [-1, 0, 0], [0, 0, Math.PI * .65]));
+  if (sound) [1.2, 1.55, 1.9].forEach(r => add(g, new THREE.TorusGeometry(r, .012, 6, 120, Math.PI * .7), 0x8a7a2c, [-1, 0, 0], [0, 0, Math.PI * .65]));
   return g;
 }
 
@@ -73,12 +73,13 @@ export function loupe(){
   return g;
 }
 
+export const ENDS = [-1.35, -.45, .45, 1.35];
+export const track = z => new THREE.CatmullRomCurve3([[-2.8, 0], [-1.7, 0], [-.9, z * .12], [.1, z * .82], [.9, z], [2.8, z]].map(([x, d]) => new THREE.Vector3(x, 0, d)));
+
 // Switchyard: one track fanning out into several, the way a rollout does.
-export function yard(){
+export function yard(cars = true){
   const g = new THREE.Group(), rail = 0x23272b, tie = 0x8d8478;
-  const ends = [-1.35, -.45, .45, 1.35];
-  const track = z => new THREE.CatmullRomCurve3([[-2.8, 0], [-1.7, 0], [-.9, z * .12], [.1, z * .82], [.9, z], [2.8, z]].map(([x, d]) => new THREE.Vector3(x, 0, d)));
-  ends.forEach((z, n) => {
+  ENDS.forEach((z, n) => {
     const path = track(z), steps = 60;
     [-.14, .14].forEach(side => {
       const points = Array.from({length: steps + 1}, (_, i) => {
@@ -94,12 +95,12 @@ export function yard(){
       add(g, new THREE.BoxGeometry(.075, .05, .46), tie, [at.x, 0, at.z], [0, -Math.atan2(t.z, t.x), 0]);
     }
   });
-  [[1.9, -1.35], [.95, .45]].forEach(([x, z]) => {
+  if (cars) [[1.9, -1.35], [.95, .45]].forEach(([x, z]) => {
     add(g, new THREE.BoxGeometry(.8, .34, .34), 0x3a4046, [x, .34, z]);
     add(g, new THREE.BoxGeometry(.3, .2, .34), 0x6d747b, [x - .22, .61, z]);
     [-.28, .28].forEach(dx => [-.15, .15].forEach(dz => add(g, new THREE.CylinderGeometry(.09, .09, .05, 20), rail, [x + dx, .16, z + dz], [Math.PI / 2, 0, 0])));
   });
-  ends.forEach((z, i) => {
+  ENDS.forEach((z, i) => {
     add(g, new THREE.CylinderGeometry(.025, .025, .6, 10), rail, [2.9, .3, z]);
     add(g, new THREE.SphereGeometry(.09, 16, 12), i === 1 ? 0xd9d9d9 : rail, [2.9, .66, z]);
   });
