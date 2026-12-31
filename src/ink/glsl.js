@@ -3,7 +3,7 @@ export const VE = 1.55; // hills and houses are drawn taller than they are, as i
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler3D;
 uniform vec3 uPaper, uInk, uLow, uMid, uHigh, uShade, uRed, uRedDark, uWater, uLamp, uSunDir, uLight;
-uniform float uLine, uWash, uShadeAmt, uLamps, uFlip, uTime;
+uniform float uDawn, uLine, uWash, uShadeAmt, uLamps, uFlip, uTime;
 uniform vec4 uView; // picture width, height, pixels per CSS pixel, size of a pixel one unit away
 uniform sampler2D tPen; // r fine noise, g soft noise, b clouds, a white noise
 uniform sampler2D uHeight, uLines; uniform vec4 uMap; // west, south, 1/width, 1/height (in units of 100 m)

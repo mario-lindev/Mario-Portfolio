@@ -72,7 +72,7 @@ const NONE = {blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, bl
 export async function create(E){
   const U = E.uniforms, U0 = {uPose: {value: new THREE.Vector4()}, uJoint: {value: new THREE.Vector3()}, uGlow: {value: 0}, uRun: {value: 0}, uSolid: {value: .88}, uVeil: {value: 0}};
   const brush = (o = {}, defines = {}, extra = {}) => new THREE.ShaderMaterial({uniforms: {...U, ...Object.fromEntries(Object.entries(U0).map(([k, v]) => [k, {value: v.value?.clone?.() ?? v.value}])), ...o}, defines, vertexShader: BRUSH.vert, fragmentShader: BRUSH.frag, side: THREE.DoubleSide, ...extra});
-  const plain = brush(), views = [], scenes = [], note = document.createElement('p'); note.setAttribute('aria-live', 'polite'); note.className = 'scene-note'; note.style.cssText = 'position:absolute;right:clamp(16px,3.4vw,54px);max-width:min(330px,72vw);margin:0;padding:9px 14px;text-align:right;font:italic 400 17px/1.4 "Iowan Old Style",Palatino,Georgia,serif;border-radius:3px;opacity:0;transition:opacity .5s;pointer-events:none'; E.ui?.append(note);
+  const plain = brush(), views = [], scenes = [], note = document.createElement('p'); note.setAttribute('aria-live', 'polite'); note.className = 'scene-note'; note.style.cssText = 'position:absolute;right:clamp(16px,3.4vw,54px);max-width:min(400px,30vw);text-wrap:balance;margin:0;padding:9px 14px;text-align:right;font:italic 400 17px/1.4 "Iowan Old Style",Palatino,Georgia,serif;border-radius:3px;opacity:0;transition:opacity .5s;pointer-events:none'; E.ui?.append(note);
   const say = (i, text) => { if (scenes[i]?.on) { note.textContent = text.replace(/\bA (?=concept|simulation|rehearsal)/g, 'A\u00a0'); note.style.opacity = 1; const tall = innerHeight > innerWidth; note.style.top = tall ? '64px' : 'auto'; note.style.bottom = tall ? 'auto' : '112px'; const css = (c, a) => { const h = c.getHexString(); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4), 16)},${a})`; }; note.style.color = css(U.uFlip.value > .5 ? U.uLamp.value : U.uInk.value, 1); note.style.background = css(U.uPaper.value, .82); } if (scenes[i]) scenes[i].note = text; E.emit?.('note', {place: i, text}); };
   const [rover, car] = await Promise.all(['/ink/a-rover.glb', '/ink/a-cablecar.glb'].map(u => E.ctx.gltf(u)));
   const S = document.createElement('canvas').getContext('2d'); S.font = '20px serif';
@@ -124,7 +124,7 @@ export async function create(E){
 
   /* ---------- 0. HOUND: Lotta's Fountain, 5:12 in the morning ---------- */
   {
-    const s = stage(0, 52, 1.5, [-5, 11, 36], [-2.4, 1.6, -4], 35, [[0, 4, 27], [-2, 26, 18], [-3, 44, 14], [4, -24, 10]], undefined, 16, [[-3, 14, 46], [3, -3, -4], 45, 18]), k = new Kit(), r = rng(7);
+    const s = stage(0, 52, 1.5, [-5, 7, 38], [-1, 4.5, -4], 33, [[0, 4, 27], [-2, 26, 18], [-3, 44, 14], [4, -24, 10]], undefined, 16, [[-3, 14, 46], [3, -3, -4], 45, 18]), k = new Kit(), r = rng(7);
     const edge = []; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, R = 29 + r() * 3.5; edge.push([Math.cos(a) * R, Math.sin(a) * R + 2]); } k.ink(SHADE, .25, 0).slab(edge, 4);
     // The fountain: cast iron, about 7 m tall, on its eight-sided steps.
     k.at(-7.5, 0, -6.5).ink(PAPER, .2, STONE).lathe(0, 0, 0, [[3.4, 0], [3.4, .35], [2.7, .36], [2.7, .7], [0, .72]], 8).ink(LOW, .95).lathe(0, .7, 0, [[1.55, 0], [1.6, .3], [1.25, .5], [1.2, 2.1], [1.5, 2.35], [1.55, 2.6], [1.0, 2.75]], 8)
@@ -158,7 +158,7 @@ export async function create(E){
 
   /* ---------- 1. SignalGuard: the Wave Organ and a village pump ---------- */
   {
-    const s = stage(1, 288, 1.15, [-1, 8.5, 38], [-4.2, 3.8, -6], 34, [[0, 0, 34]], () => 2.3, 16, [[-1, 12, 54], [.6, -4, -6], 48, 0]), k = new Kit(), r = rng(19), stones = new Kit();
+    const s = stage(1, 288, 1.15, [-17, 6, 36], [-3.5, 4.2, -4], 36, [[0, 0, 34]], () => 2.3, 16, [[-1, 12, 54], [.6, -4, -6], 48, 0]), k = new Kit(), r = rng(19), stones = new Kit();
     // A terrace of old cut stone: courses that step down into the Bay, with pieces of carving among them.
     stones.ink(PAPER, .2, STONE).box(0, -.5, 0, 1, 1, 1); const list = []; for (let row = 0; row < 5; row++) { const z = 7 - row * 3.1, y = [-1.6, -.9, -.2, .5, 1.2][row], w = 21 - row * 1.2; for (let x = -w; x < w;) { const l = 2 + r() * 2.8; if (r() > .06 + .1 * (Math.abs(x) > w * .8)) list.push([x + l / 2, y + r() * .22 - 1, z + (r() - .5) * .5 - Math.abs(x) * .03 * (4 - row) + (x * x) * -.006, l * .97, 1.7 + r() * .2, 3.2 + r() * .5, (r() - .5) * .07]); x += l; } }
     for (let i = 0; i < 26; i++) { const a = r() * Math.PI, R = 20 + r() * 6; list.push([Math.cos(a) * R, -1.9 + r() * .8, 4 + Math.sin(a) * 7.5 - 1, 1 + r() * 2.4, 1 + r(), 1 + r() * 2, r() * 3]); }
@@ -186,7 +186,7 @@ export async function create(E){
   /* ---------- 2. Capstan-Biped: Washington Street, looking up the hill ---------- */
   {
     const P = PLACES[2], H = 261 * Math.PI / 180, size = 1.35, g0 = d => ground(P.spot[0] + Math.sin(H) * d, -(P.spot[1] + Math.cos(H) * d)), y0 = g0(-20), y1 = g0(75), grade = (y1 - y0) / 95; let up = 0; for (let d = -45; d < 110; d += 3) up = Math.max(up, g0(d) - (g0(0) + grade * d)); up = Math.min(up, 3);
-    const s = stage(2, 261, size, [1.6, 3, 30], [-4.6, 2.4, -6], 37, [[0, 34, 12], [0, 24, 16], [0, 12, 18], [0, 0, 18], [0, -12, 18], [0, -24, 17], [0, -36, 16], [0, -48, 14], [0, -60, 12]], () => g0(0) + up + .4, 16, [[1, 5, 33], [.4, -.6, -6], 48, 28]), slope = Math.atan(grade * VE), hill = new THREE.Group(); hill.rotation.x = slope; s.g.add(hill);
+    const s = stage(2, 261, size, [1.5, 2.6, 27], [2, 5.4, -10], 36, [[0, 34, 12], [0, 24, 16], [0, 12, 18], [0, 0, 18], [0, -12, 18], [0, -24, 17], [0, -36, 16], [0, -48, 14], [0, -60, 12]], () => g0(0) + up + .4, 16, [[1, 5, 33], [.4, -.6, -6], 48, 28]), slope = Math.atan(grade * VE), hill = new THREE.Group(); hill.rotation.x = slope; s.g.add(hill);
     const k = new Kit(), r = rng(3), A = 24, B = -84, L = A - B, mid = (A + B) / 2; // the street, tilted with the hill
     k.ink(LOW, .12).box(0, -3, mid, 14, 3, L).ink(PAPER, .1).box(-8.6, -3, mid, 3.2, 3.22, L).box(8.6, -3, mid, 3.2, 3.22, L);
     k.ink(INK, .55); for (const x of [-3.4, -1.55, 1.55, 3.4]) k.box(x * 1, .005, mid, .13, .07, L); k.ink(SHADE, .55).box(-2.475, .004, mid, .34, .03, L);
@@ -222,7 +222,7 @@ export async function create(E){
 
   /* ---------- 3. Switchyard: the turntable at the end of Hyde Street ---------- */
   {
-    const s = stage(3, 346, 1.35, [-1, 17, 34], [-5.8, -1.2, -5], 36, [[0, 0, 30], [0, 26, 18], [0, -24, 20], [2, 44, 12]], undefined, 22, [[0, 25, 42], [0, -7, -4], 52, -14]), k = new Kit(), r = rng(41), edge = []; for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, R = 1 + r() * .06; edge.push([Math.cos(a) * 27 * R, Math.sin(a) * 25 * R - 5]); } k.ink(LOW, .2).slab(edge, 7);
+    const s = stage(3, 346, 1.35, [3.5, 10.5, 42], [-1.5, 4.3, -6], 33, [[0, 0, 30], [0, 26, 18], [0, -24, 20], [2, 44, 12]], undefined, 22, [[0, 25, 42], [0, -7, -4], 52, -14]), k = new Kit(), r = rng(41), edge = []; for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, R = 1 + r() * .06; edge.push([Math.cos(a) * 27 * R, Math.sin(a) * 25 * R - 5]); } k.ink(LOW, .2).slab(edge, 7);
     k.ink(PAPER, .15, STONE); for (let i = 0; i < 36; i++) { const a = (i + .5) / 36 * TAU; k.box(Math.cos(a) * 8.2, 0, Math.sin(a) * 8.2, .9, .3, 1.36, -a); } k.ink(INK, .45).lathe(0, .02, 0, [[0, 0], [7.8, 0]], 48);
     // Three tracks fan out: three ways to let a change into the world. Only one of them holds.
     const ANG = [.62, 0, -.62], NAMES = [['A few first', '5%'], ['Then half', '50%'], ['Everyone', '100%']], END = 25; const rail = (a, from, to, w = 1.05) => { k.at(0, 0, 0, a); for (let z = from; z < to; z += 1.05) k.ink(LOW, .7, PLANK).box(0, .02, -z, 3.3, .1, .42); k.ink(INK, .85); for (const x of [-w, w]) k.box(x, .1, -(from + to) / 2, .16, .16, to - from); k.ink(SHADE, .7).box(0, .06, -(from + to) / 2, .22, .06, to - from); };
