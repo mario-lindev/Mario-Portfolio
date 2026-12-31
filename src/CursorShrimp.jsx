@@ -22,6 +22,9 @@ export default function CursorShrimp(){
       base = width < 760 ? 34 : 46;
     };
     size(); addEventListener('resize', size);
+    // The browser took the graphics and gave them back empty.
+    const again = () => { size(); loadShrimp(true).catch(() => {}); };
+    el.addEventListener('contextrestored', again);
 
     // They start off the left edge and swim in once the mouse moves.
     const school = CAST.map(([scale, which], i) => createShrimp({x: -base * (3 + i * 2), y: height * .6, size: base * scale, heading: 0, which}));
@@ -54,7 +57,7 @@ export default function CursorShrimp(){
     return () => {
       gone = true;
       gsap.ticker.remove(tick);
-      removeEventListener('resize', size);
+      removeEventListener('resize', size); el.removeEventListener('contextrestored', again);
       removeEventListener('pointermove', point);
       document.documentElement.removeEventListener('mouseleave', leave);
     };

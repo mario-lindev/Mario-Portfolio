@@ -43,8 +43,8 @@ export default function Terrain(){
         c.stroke();
       }
     };
-    const resize = new ResizeObserver(draw); resize.observe(el);
-    return () => resize.disconnect();
+    const resize = new ResizeObserver(draw); resize.observe(el); el.addEventListener('contextrestored', draw);
+    return () => { resize.disconnect(); el.removeEventListener('contextrestored', draw); };
   }, []);
   return <canvas ref={canvas} aria-hidden="true"/>;
 }

@@ -55,12 +55,13 @@ function cut(image, {shapes, middle, eyes}){
   return {still: canvas, bent, middle: [mx, my + 20], nose: [(ex - mx) / scale, (ey - my) / scale], scale};
 }
 
-export async function loadShrimp(){
-  if (sprites.length) return;
+// `anew` cuts them out again, when the browser took the pictures back.
+export async function loadShrimp(anew = false){
+  if (sprites.length && !anew) return;
   const image = new Image();
   image.src = '/images/qi-baishi-shrimp.webp';
   await image.decode();
-  if (!sprites.length) sprites.push(...CUTS.map(spec => cut(image, spec)));
+  if (!sprites.length || anew) sprites.splice(0, sprites.length, ...CUTS.map(spec => cut(image, spec)));
 }
 
 export function createShrimp({x, y, size, heading = Math.PI, tone = 1, which = 0}){

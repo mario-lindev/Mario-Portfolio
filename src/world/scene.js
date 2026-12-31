@@ -12,7 +12,8 @@ const PAPER = new THREE.Color('#fff');
 
 const rest = () => new Promise(done => setTimeout(done, 30));
 
-// `lift` moves the model up the picture, as a share of its height; `back` stands the camera further away.
+// `lift` moves the model up the picture, as a share of its height, and in an upright picture it stands a little
+// lower than that. `back` stands the camera further away.
 // `free` says what room there is, in shares of the picture: `from` and `to` are rows, `side` is how far it may reach
 // left and right. It is `tight` where words sit right above the model; elsewhere only a model that is taken apart
 // or running steps back, and its stone stays where it was.
@@ -46,13 +47,14 @@ export function createModel(canvas, {id, motion, lift = 0, back = 1, free = () =
   const tops = new Map();
   const framing = id => {
     const {view: [turn, tilt, near, middle], size} = THINGS[id], high = tops.get(id), pose = thing?.id !== id ? 'still' : apart ? 'apart' : stride ? 'run' : 'still';
-    let far = near * back * Math.max(1, .92 * height / width), raise = lift;
+    const usual = width < height ? lift - .1 : lift;
+    let far = near * back * Math.max(1, .92 * height / width), raise = usual;
     if (rows && (rows.tight || pose !== 'still')) {
       // How much of the picture the model fills above and below the point the camera looks at. It steps back until that fits.
       const share = 1 / (2 * far * Math.tan(camera.fov * Math.PI / 360)), over = (high?.[pose] ?? middle * 2) - middle;
       // Seen from a little above, the top leans towards the camera and looks taller.
       const above = over * Math.cos(tilt) * share / (1 - over * Math.sin(tilt) / far), below = (middle * Math.cos(tilt) + size * .8 * Math.sin(tilt)) * share;
-      const {from, side = .5, tight} = rows, to = tight ? rows.to : .5 - lift + below, {min, max} = high?.wide ?? {}, c = Math.cos(turn), s = Math.sin(turn);
+      const {from, side = .5, tight} = rows, to = tight ? rows.to : .5 - usual + below, {min, max} = high?.wide ?? {}, c = Math.cos(turn), s = Math.sin(turn);
       const across = pose === 'apart' ? 1.1 * share * height / width * Math.max(...[[min.x, min.z], [min.x, max.z], [max.x, min.z], [max.x, max.z]].map(([x, z]) => Math.abs(x * c - z * s))) : 0;
       const fit = Math.max(1, (above + below) / (to - from), across / side);
       far *= fit; raise = tight ? .5 - (from + to + (above - below) / fit) / 2 : .5 + below / fit - to;
@@ -109,6 +111,8 @@ export function createModel(canvas, {id, motion, lift = 0, back = 1, free = () =
   };
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   addEventListener('pointermove', move, {passive: true});
+  // Out of the window the mouse says nothing more, so the lens closes.
+  const away = () => { lens.on = false; }, page = document.documentElement; page.addEventListener('pointerleave', away);
   const lost = event => { event.preventDefault(); onLost(); }; canvas.addEventListener('webglcontextlost', lost);
 
   /* ---------- one model into the next ---------- */
@@ -208,7 +212,7 @@ export function createModel(canvas, {id, motion, lift = 0, back = 1, free = () =
     // Nothing is drawn while the page has slid over the model.
     cover(on){ covered = on; dirty = 3; },
     dispose(){
-      gone = true; renderer.setAnimationLoop(null); watch.disconnect(); sight.disconnect(); removeEventListener('pointermove', move); canvas.removeEventListener('webglcontextlost', lost);
+      gone = true; renderer.setAnimationLoop(null); watch.disconnect(); sight.disconnect(); removeEventListener('pointermove', move); page.removeEventListener('pointerleave', away); canvas.removeEventListener('webglcontextlost', lost);
       const clear = root => root.traverse(o => { o.geometry?.dispose(); [o.material].flat().forEach(m => m?.dispose?.()); });
       // Shaders that are still compiling keep asking about their materials, so those stay until it is done. Then the
       // graphics are handed back at once: a browser only allows a few, and would take the oldest from another picture.

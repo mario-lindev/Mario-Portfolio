@@ -21,6 +21,14 @@ export function Icon({name='arrow', size=20, ...props}) {
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name]}</svg>;
 }
+// A connection can drop for a moment, so what did not arrive is asked for again after 1, 2, 4 and 8 seconds.
+// `missed` hears about it each time.
+export async function retry(ask, missed){
+  for (let wait = 1000; ; wait *= 2) {
+    try { return await ask(); }
+    catch (error) { missed?.(); if (wait > 8000) throw error; await new Promise(done => setTimeout(done, wait)); }
+  }
+}
 // A part of the page that does not arrive (a dropped connection, or a page left open while a new version is published)
 // leaves only its own place empty.
 export class SceneBoundary extends Component {
@@ -42,7 +50,8 @@ export function useMotion(){
   return [enabled,setEnabled];
 }
 // Phones take the graphics from a page left in the background. Runs `go` in a moment, or once the page is back in
-// view, and returns a way to call it off. A picture may start again `STARTS` times in a row before it gives up.
+// view, and returns a way to call it off. A picture may start `STARTS` times in a row, the first one counted, before
+// it gives up.
 export const STARTS = 4;
 export function whenSeen(go){
   const stop = () => { clearTimeout(soon); document.removeEventListener('visibilitychange', look); };

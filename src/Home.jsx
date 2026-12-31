@@ -8,14 +8,14 @@ import {Lenticular, Roll, useTilt} from './fx.jsx';
 import Terrain, {place} from './Terrain.jsx';
 import {LINKEDIN, projects} from './projects.js';
 import {languages, latestPost, organizations, school} from './profile.js';
-import {MusicButton, SceneBoundary} from './ui.jsx';
+import {MusicButton, SceneBoundary, retry} from './ui.jsx';
 import CursorShrimp from './CursorShrimp.jsx';
 import Model from './Model.jsx';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 CustomEase.create('swift', '0.625,0.05,0,1');
 
-const Thumb = lazy(() => import('./Thumb.jsx'));
+const Thumb = lazy(() => retry(() => import('./Thumb.jsx')));
 const SOURCE = 'https://github.com/mario-lindev/Mario-Portfolio';
 const RESUME = 'https://resume.mariolin.com/';
 const PAINTING = '/images/qi-baishi-shrimp.webp';
@@ -46,6 +46,10 @@ const found = [
   ['Almaden Hacks', 'Hackathon I co-founded', 'https://almadenhacks.com'],
   ...projects.flatMap(p => p.links.filter(([href]) => !href.startsWith(LINKEDIN)).map(([href, label]) => [p.name, label, href]))
 ];
+
+// Some browsers refuse to store anything. Then there is no opening, and the page is simply there.
+const opened = () => { try { return sessionStorage.getItem('seen'); } catch { return true; } };
+const remember = () => { try { sessionStorage.setItem('seen', '1'); } catch {} };
 
 function Loader({done}){
   const box = useRef(null), count = useRef(null);
@@ -85,10 +89,17 @@ function Designs({shown, motion}){
   // Someone who arrives on a project page does not wait for a model they cannot see.
   const [wanted, setWanted] = useState(shown);
   useEffect(() => { if (shown) setWanted(true); }, [shown]);
-  // The hero stays put while the page slides over it, so it is told when nobody can see it.
+  // The hero stays put while the page slides over it, so it is told when nobody can see it. The keyboard skips it then.
   const [covered, setCovered] = useState(false);
   useEffect(() => {
-    const look = () => setCovered(scrollY >= box.current.offsetHeight && box.current.offsetHeight > 0);
+    let {clientWidth: wide} = document.documentElement, top = scrollY;
+    const look = () => {
+      const {clientWidth} = document.documentElement, tall = box.current.offsetHeight;
+      // A turned phone stays where it was. On its side the hero is higher than the window, and the browser would
+      // keep the same share of it, which is further down in an upright one.
+      if (clientWidth !== wide) { wide = clientWidth; if (top < tall && top !== scrollY) scrollTo({top, behavior: 'instant'}); }
+      top = scrollY; setCovered(top >= tall && tall > 0);
+    };
     look(); addEventListener('scroll', look, {passive: true}); addEventListener('resize', look);
     return () => { removeEventListener('scroll', look); removeEventListener('resize', look); };
   }, [shown]);
@@ -97,9 +108,11 @@ function Designs({shown, motion}){
   const free = () => {
     const picture = box.current?.querySelector('canvas'), words = box.current?.querySelector('.model-tools'), name = box.current?.nextElementSibling, tall = picture?.offsetHeight;
     if (!tall) return null;
-    if (!matchMedia('(max-width: 900px), (max-height: 480px)').matches) return {from: (innerWidth < 1360 ? 136 : 36) / tall, side: .5 - 150 / innerWidth};
+    // (An iPhone counts `innerWidth` and `innerHeight` smaller while the page is pinched open.)
+    const {clientWidth: wide, clientHeight: high} = document.documentElement;
+    if (!matchMedia('(max-width: 900px), (max-height: 480px)').matches) return {from: (wide < 1360 ? 136 : 36) / tall, side: .5 - (high > wide * 1.2 ? 20 : 150) / wide};
     const beside = words.offsetLeft + words.offsetWidth <= picture.offsetLeft + 1;
-    return {tight: true, from: beside ? 68 / tall : (words.offsetTop + words.offsetHeight + 6) / tall, to: Math.min(name.offsetTop + name.offsetHeight * .22, innerHeight - 6) / tall};
+    return {tight: true, from: beside ? 68 / tall : (words.offsetTop + words.offsetHeight + 6) / tall, to: Math.min(name.offsetTop + name.offsetHeight * .22, high - 6) / tall};
   };
   useEffect(() => {
     if (!shown || !motion || touched || !up) return;
@@ -107,7 +120,7 @@ function Designs({shown, motion}){
     return () => clearInterval(id);
   }, [shown, motion, touched, up]);
   const pick = n => { setTouched(true); setAt(n % projects.length); };
-  return <div className="designs" ref={box} onPointerDown={() => setTouched(true)} onKeyDown={() => setTouched(true)}>
+  return <div className="designs" ref={box} inert={covered} onPointerDown={() => setTouched(true)} onKeyDown={() => setTouched(true)}>
     <div className="hero-model">
       {wanted && <Model id={project.id} name={project.name} motion={motion} lift={.05} back={1.16} free={free} covered={covered} after={next.id} onShown={() => setUp(true)} fallback={<Likeness spec={project.views[0]}/>}>
         <a className="design-open" href={'#project/' + project.id}><strong>{project.name}</strong><span>{project.line}</span></a>
@@ -122,9 +135,9 @@ function Designs({shown, motion}){
 
 export default function Home({shown, motion, setMotion}){
   const root = useRef(null);
-  const [loading, setLoading] = useState(() => shown && motion && !location.hash && !sessionStorage.getItem('seen'));
+  const [loading, setLoading] = useState(() => shown && motion && !location.hash && !opened());
   const [entered, setEntered] = useState(!loading);
-  const enter = React.useCallback(() => { sessionStorage.setItem('seen', '1'); setEntered(true); }, []);
+  const enter = React.useCallback(() => { remember(); setEntered(true); }, []);
 
   // The opening: headline, model and name rise into place.
   useEffect(() => {
@@ -141,6 +154,8 @@ export default function Home({shown, motion, setMotion}){
   // Everything tied to scrolling. Rebuilt whenever the page is shown again, so it measures true.
   useEffect(() => {
     if (!shown || !motion) return;
+    // Both rows run from their own beginning, wherever someone had moved them.
+    root.current.querySelectorAll('.marquee').forEach(row => { row.scrollLeft = 0; row.removeAttribute('data-held'); });
     let ctx, gone = false;
     document.fonts.ready.then(() => {
       if (gone) return;
@@ -171,6 +186,25 @@ export default function Home({shown, motion, setMotion}){
     });
     return () => { gone = true; ctx?.revert(); };
   }, [shown, motion]);
+
+  // Some sections are taller without animations, so the page moves along and the switch stays under the pointer.
+  const change = event => {
+    const it = event.currentTarget, was = it.getBoundingClientRect().top; setMotion(value => !value);
+    requestAnimationFrame(() => scrollBy({top: it.getBoundingClientRect().top - was, behavior: 'instant'}));
+  };
+
+  // The belt stands still while the keyboard is on a card, with that card in the middle. A mouse leaves it running.
+  const hold = event => {
+    const belt = event.currentTarget, card = event.target, keys = card.matches(':focus-visible');
+    belt.toggleAttribute('data-held', keys); if (!keys) return;
+    const box = card.getBoundingClientRect(); belt.scrollLeft += box.left + box.width / 2 - belt.clientWidth / 2;
+  };
+  // Afterwards it starts from its own beginning. When only the window was left, the card keeps its place.
+  const release = event => {
+    const belt = event.currentTarget;
+    if (belt.contains(event.relatedTarget) || document.activeElement === event.target) return;
+    belt.removeAttribute('data-held'); if (motion) belt.scrollLeft = 0;
+  };
 
   return <div className="home" ref={root} hidden={!shown}>
     {loading && <Loader done={enter}/>}
@@ -206,7 +240,7 @@ export default function Home({shown, motion, setMotion}){
         <h2 id="work-title" data-rise="">{NUMBERS[projects.length] ?? projects.length} things I have been building</h2>
         <p data-fade="">Rovers, robots and software. Hover to stop the belt, move across a card to see its other side, then open it to turn it around in particles.</p>
       </header>
-      <div className="marquee belt" data-fade="">
+      <div className="marquee belt" data-fade="" onFocus={hold} onBlur={release}>
         {[0, 1].map(copy => <ul key={copy} aria-hidden={copy ? 'true' : undefined}>
           {projects.map(project => { const {front, back} = faces(project); return <li key={project.id}>
             <a href={'#project/' + project.id} tabIndex={copy ? -1 : undefined}>
@@ -241,8 +275,9 @@ export default function Home({shown, motion, setMotion}){
     <section className="strip" aria-labelledby="strip-title">
       <h2 id="strip-title" data-rise="">HOUND, up close</h2>
       <p data-fade="">The rover, and the command console running a simulation. A live wall test is planned.</p>
+      {/* Three times over, so it fills windows up to 3600 pixels wide. */}
       <div className="marquee">
-        {[0, 1].map(copy => <ul key={copy} aria-hidden={copy ? 'true' : undefined}>
+        {[0, 1, 2].map(copy => <ul key={copy} aria-hidden={copy ? 'true' : undefined}>
           {[['hound', 'The rover'], ['hound-mission', 'A simulated search'], ['hound-sense', 'Wi-Fi sensing'], ['hound-fusion', 'Sensor fusion']].map(([file, alt]) =>
             <li key={file}><img src={'/images/projects/' + file + '.jpg'} alt={copy ? '' : alt} loading="lazy"/></li>)}
         </ul>)}
@@ -253,8 +288,9 @@ export default function Home({shown, motion, setMotion}){
       <h2 id="shelf-title" data-rise="">Say hello</h2>
       <p data-fade="">{languages}. Hover or tap a card to turn it.</p>
       <ul className="shelf-row">
+        {/* The focus turns a card, and Safari only gives it to a button that has a tabindex. */}
         {CARDS.map(([short, word, name]) => <li className="stand" key={name}>
-          <button type="button" className="flip" aria-label={word + ', ' + name}>
+          <button type="button" tabIndex={0} className="flip" aria-label={word + ', ' + name}>
             <span className="flip-card" aria-hidden="true"><span>{short}</span><span>{word}</span></span>
           </button>
           <span className="plaque">{name}</span>
@@ -278,7 +314,7 @@ export default function Home({shown, motion, setMotion}){
         <div><span>More</span><a className="draw" href={RESUME}>Résumé</a><a className="draw" href="https://almadenhacks.com" {...out}>Almaden Hacks</a></div>
         <div><span>Location</span><strong>San Jose, California</strong></div>
         <div className="controls"><span>This page</span><MusicButton/>
-          <button type="button" onClick={() => setMotion(value => !value)} aria-pressed={motion}>Animations {motion ? 'on' : 'off'}</button>
+          <button type="button" onClick={change} aria-pressed={motion}>Animations {motion ? 'on' : 'off'}</button>
           <a className="draw" href="#">Back to top</a></div>
       </div>
       <p className="credit">© {new Date().getFullYear()} Mario Lin. Shrimp from a painting by Qi Baishi (1864–1957).</p>

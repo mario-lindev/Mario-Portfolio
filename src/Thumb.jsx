@@ -74,10 +74,12 @@ export default function Thumb({spec, count = 16000, light = false, angle: turned
       sight.disconnect(); near = true; if (!asked && el.clientWidth) ask(); inTurn(draw);
     }, {rootMargin: '70% 0px'});
     sight.observe(el.closest('section') ?? el);
+    // Phones take the graphics from a page in the background. Given back, the picture is empty, and so is its twin.
+    const again = () => { if (shape) shape.drawn = {}; inTurn(draw); }; el.addEventListener('contextrestored', again);
     cell?.addEventListener('pointerenter', start); cell?.addEventListener('pointerleave', stop);
     cell?.addEventListener('focus', start); cell?.addEventListener('blur', stop);
     return () => {
-      gone = true; turning = false; cancelAnimationFrame(frame); resize.disconnect(); sight.disconnect();
+      gone = true; turning = false; cancelAnimationFrame(frame); resize.disconnect(); sight.disconnect(); el.removeEventListener('contextrestored', again);
       cell?.removeEventListener('pointerenter', start); cell?.removeEventListener('pointerleave', stop);
       cell?.removeEventListener('focus', start); cell?.removeEventListener('blur', stop);
     };

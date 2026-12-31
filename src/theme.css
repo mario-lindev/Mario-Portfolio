@@ -4,6 +4,10 @@
 .nav { position: fixed; z-index: 40; top: 14px; right: 14px; display: flex; align-items: flex-start; gap: 8px; }
 .nav-panel { width: 420px; padding: 8px; background: #000; color: #fff; border-radius: 6px; }
 .nav nav { display: flex; gap: 4px; }
+:is(.nav-panel, .shelf) :focus-visible { outline-color: #fff; outline-offset: 2px; }
+/* Drawn inside: the open menu cuts off what reaches out of it, and the tile stands on black sections too. */
+.nav-menu a:focus-visible { outline-offset: -2px; }
+.nav-tile:focus-visible { outline-offset: -4px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 36px; padding: 0 14px; border-radius: 3px; background: #262626; color: #fff; font: 600 .78rem/1 var(--body); text-transform: uppercase; letter-spacing: -.01em; }
 .button.light { background: #fff; color: #000; }
 .button.dark { background: #000; }
@@ -66,7 +70,7 @@
 .hero-model { position: absolute; z-index: 0; inset: 0; }
 /* A model in water that fades into the page on every side. */
 .model { position: relative; width: 100%; height: 100%; }
-.model > canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .8s; outline-offset: -8px; -webkit-mask: linear-gradient(90deg, #0000, #000 18% 82%, #0000), linear-gradient(#000 var(--fade, 62%), #0000 var(--gone, 96%)); mask: linear-gradient(90deg, #0000, #000 18% 82%, #0000), linear-gradient(#000 var(--fade, 62%), #0000 var(--gone, 96%)); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.model > canvas { display: block; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; opacity: 0; transition: opacity .8s; outline-offset: -8px; -webkit-mask: linear-gradient(90deg, #0000, #000 18% 82%, #0000), linear-gradient(#000 var(--fade, 62%), #0000 var(--gone, 96%)); mask: linear-gradient(90deg, #0000, #000 18% 82%, #0000), linear-gradient(#000 var(--fade, 62%), #0000 var(--gone, 96%)); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .model.is-ready > canvas { opacity: 1; }
 /* The picture fades at its edges and would fade the ring too, so the box around it draws one on top. */
 .model > canvas:focus-visible { outline: none; }
@@ -136,7 +140,7 @@
 .work .belt li { width: min(380px, 74vw); flex: none; }
 .work .belt li p { padding-inline: 8px; }
 .work .belt + .button { margin-inline: 20px; }
-html[data-motion=off] .work .belt ul + ul { display: none; }
+html[data-motion=off] :is(.work .belt ul:nth-child(2), .strip ul:nth-child(3)) { display: none; }
 .work li a { display: block; cursor: grab; }
 .work li a:active { cursor: grabbing; }
 .work .lent.wide { height: auto; aspect-ratio: 4 / 3; }
@@ -169,6 +173,7 @@ html[data-motion=off] .work .belt ul + ul { display: none; }
 .strip .marquee img { width: min(440px, 72vw); height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; transition: transform .6s var(--swift); }
 .strip .marquee li { overflow: hidden; border-radius: 6px; }
 @media (hover: hover) { .marquee:hover ul { animation-play-state: paused; } .strip .marquee li:hover img { transform: scale(1.05); } }
+.belt[data-held] ul { animation: none; }
 @keyframes slide { to { transform: translateX(calc(-100% - var(--belt-gap, 12px))); } }
 
 /* The counter */
@@ -193,6 +198,8 @@ html[data-motion=off] .work .belt ul + ul { display: none; }
 .elsewhere li h3 { font-size: 1.1rem; }
 .elsewhere li span { justify-self: start; font-size: .85rem; font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .elsewhere li a:hover { transform: translateY(-4px); } }
+/* The keyboard can get here before the row has faded in. */
+.elsewhere li:focus-within { opacity: 1 !important; transform: none !important; }
 
 /* Close */
 .contact { background: #fff; text-align: center; padding: 11vh 20px 20px; }
@@ -224,9 +231,15 @@ html[data-motion=off] .work .belt ul + ul { display: none; }
   .design-next { display: inline-flex; }
   .hero h1 { top: 76px; }
   .hero .model-drawn { inset: 48% 0 22%; }
+  /* Both words of a switch take the same room, so no button moves under a finger. */
+  .hero .model-tools > button[aria-pressed] { min-width: 5.9em; }
   /* The model stands lower here, so the picture stays whole for longer. */
   .hero .model > canvas { --fade: 84%; --gone: 100%; }
 }
+/* Where some lines wrap, all are two high: "Next" stays put, and a second tap on it does not open a project. */
+@media (max-width: 730px), (max-height: 480px) { .hero .design-open span { min-height: 2.9em; } }
+@media (max-width: 370px) { .hero .design-open span { font-size: 3.9vw; } }
+@media (min-width: 601px) and (max-width: 811px) and (max-height: 480px) and (orientation: landscape) { .hero .design-open span { font-size: 1.74vw; } }
 /* A phone on its side: words on the left, the model and the name on the right. */
 @media (max-height: 480px) and (orientation: landscape) {
   .hero { min-height: 300px; }
@@ -234,6 +247,10 @@ html[data-motion=off] .work .belt ul + ul { display: none; }
   .hero .model > canvas { position: absolute; top: 0; left: 44%; width: 56%; }
   .hero .model-tools { right: 56%; }
   .hero .model-drawn { inset: 14% 0 40% 44%; }
+  /* The note takes the place of the project's line: in sight on the lowest screens, and the buttons stay put. */
+  .hero .model-tools:has(.note) .design-open { order: -2; }
+  .hero .model-tools:has(.note) .design-open span { display: none; }
+  .hero .model-tools:has(.note) .note { order: -1; min-height: 46px; line-height: 1.35; }
 }
 @media (max-width: 600px) {
   .hero h1 { left: 14px; }
@@ -241,5 +258,22 @@ html[data-motion=off] .work .belt ul + ul { display: none; }
   .hero .model-tools .note { font-size: .7rem; }
   .hero-name { font-size: 24vw; bottom: 24px; }
   .spot:not(.is-big) { display: none; }
+}
+/* The smallest phones keep both columns on their side too. The longest line takes three rows there, and none is left
+   for it once the browser's own bars show. */
+@media (max-width: 600px) and (max-height: 480px) and (orientation: landscape) {
+  .hero .model-tools { right: 56%; font-size: 13px; }
+  .hero .design-open span { min-height: 4.35em; font-size: 12px; }
+}
+/* Lower still, or two windows above each other on a phone: the line makes room for the buttons, the note stands below
+   them, and the page scrolls down to what does not fit. */
+@media (max-width: 811px) and (max-height: 319px) and (orientation: landscape), (max-width: 479px) and (orientation: landscape) {
+  .hero { position: relative; min-height: 396px; }
+  .hero h1 { font-size: clamp(min(2.4rem, 10vw), 5.2vw, 5rem); }
+  .hero .hero-name { bottom: auto; top: calc(100vh - .96em); top: calc(100svh - .96em); }
+  .hero .design-open strong { font-size: min(1.5rem, 5.6vw); }
+  .hero .design-open span { display: none; }
+  .hero .model-tools:has(.note) .note { order: 0; min-height: 0; }
+  .hero .model-drawn { top: 68px; bottom: auto; height: calc(100vh - 68px - min(14vw, 30vh)); height: calc(100svh - 68px - min(14vw, 30vh)); }
 }
 html[data-motion=off] .marquee { overflow-x: auto; }

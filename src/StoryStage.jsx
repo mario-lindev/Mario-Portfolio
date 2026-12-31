@@ -57,7 +57,8 @@ void main(){
   gl_FragColor = vec4(vColor.rgb, vColor.a * smoothstep(.5, .34, d));
 }`;
 
-export default function StoryStage({story, views, motion, onFail}){
+// `onLate` says whether the drawing someone is looking at keeps them waiting.
+export default function StoryStage({story, views, motion, onLate, onFail}){
   const host = useRef(null);
   const moving = useRef(motion);
   moving.current = motion;
@@ -97,12 +98,13 @@ export default function StoryStage({story, views, motion, onFail}){
     renderer.compile(scene, camera);
 
     // Shapes are built in the shape worker, ahead of being needed.
+    // `sought` is the one being looked at. When a whole round of asking for it failed, it has a `rest` until the next.
     const shapes = new Map(), asked = new Set();
-    let disposed = false;
+    let disposed = false, sought = '', rest = 0;
     const want = (id, viewId, first) => {
       const spec = specOf(id, viewId), key = id + ':' + spec.id;
       if (first && asked.has(key) && !shapes.has(key)) hurry(count, spec);
-      if (!asked.has(key)) {
+      if (!asked.has(key) && !(first && performance.now() < rest)) {
         asked.add(key);
         build(count, spec, first ? 0 : 2).then(shape => {
           if (disposed) return;
@@ -114,8 +116,9 @@ export default function StoryStage({story, views, motion, onFail}){
           }
           shapes.set(key, shape);
         }).catch(error => {
-          // Asked for again when someone looks at it. With nothing drawn at all, the pictures take over.
-          console.warn('Could not draw ' + key, error); asked.delete(key);
+          // Asked for again when someone looks at it, and half a minute later while someone does. With nothing drawn
+          // at all, the pictures take over.
+          console.warn('Could not draw ' + key, error); asked.delete(key); if (key === sought) rest = performance.now() + 30000;
           if (!disposed && !shapes.size) onFail();
         });
       }
@@ -160,29 +163,37 @@ export default function StoryStage({story, views, motion, onFail}){
       goal = next; previous = current; current = key; u.morph.value = 0; u.act.value = next.act;
     };
 
-    const resize = new ResizeObserver(() => {
+    // A new size empties the canvas, so it is only set right before drawing: until then the picture is `stale`.
+    let stale = true;
+    const refit = () => {
       const width = el.clientWidth, height = el.clientHeight;
       if (!width || !height) return;
-      renderer.setSize(width, height, false);
+      stale = empty = false; renderer.setSize(width, height, false);
       camera.aspect = width / height; camera.updateProjectionMatrix();
       u.scale.value = height * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    });
+    };
+    const resize = new ResizeObserver(() => { stale = true; });
     resize.observe(el);
 
     // Orbiting: drag any way round and it stays where you leave it, until you move on.
     // (A finger swiping up and down still scrolls the page.)
     const turn = {yaw: 0, pitch: 0, vx: 0, vy: 0, held: false, home: false};
     const tip = value => THREE.MathUtils.clamp(value, -1.3, 1.3);
-    const take = () => { turn.held = true; turn.home = false; turn.vx = turn.vy = 0; };
-    let drag = null;
+    // It sways by itself (`swing`, as wide as `sway` lets it). Taken hold of, it stays at the angle it had right then.
+    let swing = 0, wide = 0, drag = null;
+    const halt = () => { drag = null; turn.vx = turn.vy = 0; };
+    const take = () => { turn.yaw += swing; swing = wide = 0; turn.held = true; turn.home = false; turn.vx = turn.vy = 0; };
+    // The first finger turns it; a second one is a pinch, which is the page's.
     const down = event => {
       if (!event.target.matches('.touch') || event.button > 0) return;
-      take();
+      take(); drag = null; if (!event.isPrimary) return;
       drag = {id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp};
       event.target.setPointerCapture(event.pointerId);
     };
     const move = event => {
       if (!drag || event.pointerId !== drag.id) return;
+      // A menu that opens on the press can swallow the release.
+      if (!event.buttons) { halt(); return; }
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       drag.x = event.clientX; drag.y = event.clientY; drag.at = event.timeStamp;
       turn.vx = dx * .008; turn.vy = event.pointerType === 'mouse' ? dy * .006 : 0;
@@ -190,12 +201,13 @@ export default function StoryStage({story, views, motion, onFail}){
     };
     const up = event => {
       if (!drag || event.pointerId !== drag.id) return;
-      // Held still before letting go: stay put, with no throw.
-      if (event.timeStamp - drag.at > 80) turn.vx = turn.vy = 0;
+      // Held still before letting go, taken over by a scroll, or animations are off: stay put, with no throw.
+      if (event.type === 'pointercancel' || event.timeStamp - drag.at > 80 || !moving.current) halt();
       drag = null;
     };
     const key = event => {
-      if (!event.target.matches('.touch')) return;
+      // With Alt, Ctrl or Cmd an arrow is the browser's: back, forward, or an end of the page.
+      if (!event.target.matches('.touch') || event.altKey || event.ctrlKey || event.metaKey) return;
       const step = {ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15]}[event.key];
       if (step) { event.preventDefault(); take(); turn.yaw += step[0]; turn.pitch = tip(turn.pitch + step[1]); }
     };
@@ -208,23 +220,31 @@ export default function StoryStage({story, views, motion, onFail}){
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
 
-    let section = null, lean = 0, dropped = 0, empty = false;
+    let section = null, lean = 0, dropped = 0, empty = false, since = 0, late = null;
     const around = new THREE.Quaternion(), step = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 
     const render = (time, deltaTime) => {
       const delta = Math.min(50, deltaTime) / 1000, live = moving.current;
+      if (stale) refit();
       // The section across the middle of the screen is the one being shown.
-      const sections = [...root.querySelectorAll('[data-stop]')].filter(s => s.getClientRects().length), middle = innerHeight * .5;
+      // (An iPhone counts `innerHeight` smaller while the page is pinched open.)
+      const sections = [...root.querySelectorAll('[data-stop]')].filter(s => s.getClientRects().length), tall = document.documentElement.clientHeight, middle = tall * .5;
       const here = sections.find(s => { const r = s.getBoundingClientRect(); return r.top <= middle && r.bottom > middle; }) ?? sections[0];
       const id = here?.dataset.stop;
       const target = here ? want(id, views.current[id], true) : '';
       const area = here?.querySelector('.touch').getBoundingClientRect();
-      const seen = Boolean(area) && Math.min(area.bottom, innerHeight) - Math.max(area.top, 0) > area.height * .3;
+      const seen = Boolean(area) && Math.min(area.bottom, tall) - Math.max(area.top, 0) > area.height * .3;
       if (seen && target !== current && shapes.has(target)) {
         if (!current || u.burst.value > .95 || !live) place(target);
         else if (u.morph.value > .35) morphTo(target);
       }
-      const show = seen && Boolean(current);
+      // Not here after two seconds: the page shows a photo meanwhile, where there is one, and until it is here. Where
+      // another drawing of the project still stands, that one may stay for ten. The next project starts afresh.
+      if (target !== sought) { if (late && !sought.startsWith(id + ':')) onLate(late = false); sought = target; rest = 0; since = time; }
+      const there = !here || shapes.has(target), most = current.startsWith(id + ':') ? 10 : 2;
+      if (there ? late !== false : !late && time - since > most) onLate(late = !there);
+      // What it drew last stays until this project's own is ready, but not when it was another project's.
+      const show = seen && (shapes.has(target) || current.startsWith(id + ':'));
       u.burst.value = live ? THREE.MathUtils.clamp(u.burst.value + (show ? -delta / .9 : delta / .4), 0, 1) : show ? 0 : 1;
       // Nothing on screen: draw one blank frame, then rest.
       if (!show && u.burst.value === 1) {
@@ -264,12 +284,13 @@ export default function StoryStage({story, views, motion, onFail}){
       }
       // The runner holds its angle; flat things barely sway; nothing sways once you have hold of it.
       const sway = turn.held || runs ? 0 : /^ember:|:(photo|mission|sense|fusion)$/.test(current) ? .12 : .42;
+      wide = live ? wide + (sway - wide) * Math.min(1, delta * 3) : 0; swing = Math.sin(time * .3) * wide;
       // Orbit about the object's own upright, whatever tilt it was drawn with.
       lean += ((shapes.get(current)?.tilt ?? 0) - lean) * .1;
       // The fire stands on its ground, so it can only be tipped a little.
       if (current.startsWith('ember:')) turn.pitch = THREE.MathUtils.clamp(turn.pitch, -.12, .3);
       group.quaternion.setFromAxisAngle(X, lean + turn.pitch)
-        .multiply(around.setFromAxisAngle(Y, turn.yaw + (live ? Math.sin(time * .3) * sway : 0)))
+        .multiply(around.setFromAxisAngle(Y, turn.yaw + swing))
         .multiply(step.setFromAxisAngle(X, -lean));
       // The flame catches as the sparks arrive, and always faces you.
       const blazing = current.startsWith('ember:') ? u.morph.value : previous.startsWith('ember:') ? 1 - u.morph.value : 0;
@@ -301,6 +322,6 @@ export default function StoryStage({story, views, motion, onFail}){
       renderer.domElement.removeEventListener('webglcontextlost', lost);
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     };
-  }, [story, views, onFail, start]);
+  }, [story, views, onLate, onFail, start]);
   return <div className="story-canvas" ref={host} aria-hidden="true"/>;
 }

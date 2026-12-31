@@ -112,10 +112,9 @@ function model(n, object, {turn = 0, tilt = 0, size = 4.6, point = .016, explode
 }
 
 // A picture rebuilt as a stipple: points gather on dark areas and edges, so words stay readable.
-async function picture(n, url, cutout = false){
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(url + ' ' + response.status);
-  const image = await createImageBitmap(await response.blob());
+async function picture(n, spec){
+  // (Some networks answer with a page of their own instead of the picture. That is not kept.)
+  const {cutout = false} = spec, image = await createImageBitmap(await fetched(spec)).catch(error => { files.delete(spec.url); throw error; });
   const aspect = Math.min(1.75, Math.max(.8, image.width / image.height));
   const w = Math.min(5.2, 4.1 * aspect), height = w / aspect;
   const columns = 840, rows = Math.round(columns / aspect), cells = columns * rows;
@@ -170,21 +169,23 @@ async function picture(n, url, cutout = false){
   return shape;
 }
 
+const load = async url => { const answer = await fetch(url); if (!answer.ok) throw new Error(url + ' ' + answer.status); return answer.blob(); };
+// A file is fetched once and kept. One that did not arrive is asked for again.
 const files = new Map();
-const load = url => {
-  if (!files.has(url)) files.set(url, new GLTFLoader().loadAsync(url).catch(error => { files.delete(url); throw error; }));
+export const fetched = ({type, url}, onMore) => {
+  if (!files.has(url)) files.set(url, (type === 'picture' ? load(url) : new GLTFLoader().loadAsync(url, onMore)).catch(error => { files.delete(url); throw error; }));
   return files.get(url);
 };
 
 export async function make(n, spec){
-  if (spec.type === 'picture') return picture(n, spec.url, spec.cutout);
+  if (spec.type === 'picture') return picture(n, spec);
   if (spec.type === 'biped') return spec.run ? running(n, spec) : model(n, buildBiped().model, spec);
   if (spec.type === 'pump') return model(n, pump(), spec);
   if (spec.type === 'reel') return model(n, reel(), spec);
   if (spec.type === 'loupe') return model(n, loupe(), spec);
   if (spec.type === 'yard') return model(n, yard(), spec);
   if (spec.type === 'flame') return fire(n);
-  const object = new THREE.Group(), scene = (await load(spec.url)).scene.clone();
+  const object = new THREE.Group(), scene = (await fetched(spec)).scene.clone();
   // CAD exports are z-up; `up` stands them upright.
   scene.rotation.x = spec.up ?? 0;
   object.add(scene);

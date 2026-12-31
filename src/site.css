@@ -10,6 +10,8 @@
 * { box-sizing: border-box; }
 html { --bar: 64px; }
 html[data-motion=on] { scroll-behavior: smooth; }
+/* The scroll library leaves its own note about this on the page. */
+html[data-motion=off] { scroll-behavior: auto !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); }
 .portfolio { overflow-x: clip; position: relative; isolation: isolate; }
 main:focus { outline: none; }
@@ -41,10 +43,10 @@ img { display: block; max-width: 100%; height: auto; }
 .panel { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 0 32px; padding: 0 var(--gutter); }
 .copy { grid-column: 1; grid-row: 1; align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-block: 88px 32px; }
 .copy p { font-size: 1.05rem; max-width: 42ch; }
-.copy .note { font-size: .8rem; }
-.touch { grid-column: 2; grid-row: 1; position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -12px; }
+.copy .note { font-size: .8rem; scroll-margin: 12px; }
+.touch { grid-column: 2; grid-row: 1; position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -12px; }
 .touch:active { cursor: grabbing; }
-.touch img { position: absolute; inset: 80px 0 24px; width: 100%; height: calc(100% - 104px); object-fit: contain; background: var(--paper); pointer-events: none; }
+.touch > :is(img, canvas) { position: absolute; inset: 80px 0 24px; width: 100%; height: calc(100% - 104px); object-fit: contain; background: var(--paper); pointer-events: none; }
 .actions, .choices { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .choices button { min-height: 44px; flex: 0 0 auto; font-size: .9rem; color: var(--secondary); border-bottom: 1px solid transparent; transition: color 180ms ease, border-color 180ms ease, transform 140ms var(--ease-out); }
 .choices button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--ink); }
@@ -71,11 +73,22 @@ img { display: block; max-width: 100%; height: auto; }
 @keyframes arrive { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+/* On a low screen a drawing starts below the menu, and a flat one seen from above reaches lower than its space.
+   (A solid model finds its own room. No variable here: older browsers would then drop the height altogether.) */
+@media (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .touch[role] { top: 76px; margin-top: 76px; height: calc(89vh - 76px); height: calc(89svh - 76px); }
+  .touch[role] > img { inset: 0; height: 100%; }
+}
+/* In a small window long names would run into the drawing beside them. */
+@media (max-width: 640px) and (min-aspect-ratio: 4/3) { .chapter h1 { font-size: 7vw; } }
+/* One column where the window is narrow or upright. A phone on its side keeps two. */
+@media (max-width: 760px) and (max-aspect-ratio: 4/3), (max-aspect-ratio: 1/1) {
   .panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; }
-  .touch { grid-column: 1; grid-row: 1; position: relative; height: 46vh; height: 46svh; margin-top: var(--bar); }
+  .touch, .touch[role] { grid-column: 1; grid-row: 1; position: relative; top: 0; height: 46vh; height: 46svh; margin-top: var(--bar); }
   .copy { grid-column: 1; grid-row: 2; align-self: start; padding-block: 8px 40px; gap: 12px; }
-  .touch img { inset: 0; height: 100%; }
+  .touch > :is(img, canvas) { inset: 0; height: 100%; }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .gallery { padding-inline: 8px; }
   .gallery ul { gap: 12px 4px; grid-auto-rows: 140px; gap: 28px 8px; align-content: center; }
   .gallery a { font-size: 1.05rem; }
@@ -86,4 +99,3 @@ img { display: block; max-width: 100%; height: auto; }
 .music-status { position: absolute; left: 0; bottom: 48px; width: 220px; padding: 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); font-size: .8rem; }
 @media (max-width: 900px) { html { --bar: 76px; } }
 html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] *::after { transition: none !important; animation: none !important; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .001ms !important; animation: none !important; } }
