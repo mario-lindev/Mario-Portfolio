@@ -155,7 +155,7 @@ export async function create(E){
     const mid = q0.set(0, 0, .5).unproject(cam).sub(cam.position).normalize(); const flatF = V(fwd.x, 0, fwd.z).normalize(), s = D / mid.dot(flatF), c = V().copy(cam.position).addScaledVector(mid, s), horizon = cam.position.y; // eye level is the horizon
     const wM = NAME.words[0][1] - NAME.words[0][0], wL = NAME.words[1][1] - NAME.words[1][0], wA = .062; // widths of the two words and of the space between them
     // The near tower stands between the two words, if the picture allows it.
-    let gap = wA; P(0, TOWER, 226, tmp).project(cam); const share = tall ? .86 : min(.80, 1.62 / asp), tw = tmp.x * .5 + .5, seenT = !tall && tmp.z < 1 && tw > .5 && tw < .78; let k = share * H * asp / (tall ? wM : wM + wL + wA), left = (1 - share) / 2;
+    let gap = wA; P(0, TOWER, 226, tmp).project(cam); const tw = tmp.x * .5 + .5, clear = tall && tmp.z < 1 && tw > .6 && tw < 1.1 ? tw - .16 : 1, share = tall ? min(.86, clear) : min(.80, 1.62 / asp), seenT = !tall && tmp.z < 1 && tw > .5 && tw < .78; let k = share * H * asp / (tall ? wM : wM + wL + wA), left = tall && share < .86 ? .07 : (1 - share) / 2; // upright: both words stand left of the tower
     if (seenT) { gap = wA + .035; k = min((tw - .045) / (wM + gap / 2), (.93 - tw) / (wL + gap / 2)) * H * asp; k = min(k, .86 * H * asp / (wM + wL + gap)); left = tw - (wM + gap / 2) * k / (H * asp); }
     const wide = k * (tall ? wM : wM + wL + gap), cap = NAME.cap * k; // k: width of the whole letter picture in units
     const x0 = V(c.x, 0, c.z).addScaledVector(right, (left - .5) * H * asp), pos = nameGeo.attributes.position, uv = nameGeo.attributes.uv, aL = nameGeo.attributes.aL; let n = 0; const baseY = horizon + (title.userData.lift ?? -.012) * H;

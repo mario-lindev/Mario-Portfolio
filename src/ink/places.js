@@ -6,7 +6,7 @@
 import {ll} from '../sf/geo.js';
 const T = (e, n, y, size, eye, more) => ({x: e, y, z: -n, yaw: Math.atan2(eye[0] - e, -(eye[1] - n)), size, ...more});
 const P = (id, place, clock, title, hour, lonlat, v) => { const p = ll(...lonlat); return {id, place, clock, title, hour, spot: [p.x, -p.z], ...v, stage: T(...v.stage.slice(0, 4), v.eye, v.stage[4])}; };
-export const COVER = {id: 'cover', hour: ['fog', 'noon', .25], eye: [-520, 930, 172], look: [401, 539, 172], fov: 38, lens: -.02, sun: [100, 20], fog: 1, disc: [.46, .82, .048, 1], tall: {look: [363, 461, 172], fov: 50, lens: .12, disc: [.27, .86, .036, 1]}};
+export const COVER = {id: 'cover', hour: ['fog', 'noon', .25], eye: [-520, 930, 172], look: [401, 539, 172], fov: 38, lens: -.02, sun: [100, 20], fog: 1, disc: [.46, .82, .048, 1], tall: {look: [375, 484, 172], fov: 50, lens: .12, disc: [.27, .86, .036, 1]}};
 export const PLACES = [
   P('hound', 'Lotta’s Fountain, Market Street', '5:12 AM', '晓墟寻人', ['dawn', 'dawn', 0], [-122.4034, 37.7879], {eye: [6508, -3656, 31], look: [7164, -2901, 91], fov: 56, lens: -.04, sun: [62, 4], fog: .2, disc: [.497, .655, .045, 1], tall: {look: [7190, -2925, 91], fov: 62, lens: .12, disc: [.42, .79, .034, 1]}, stage: [6586, -3552, 14, 40]}),
   P('signalguard', 'Wave Organ, Marina', '7:40 AM', '雾岸听潮', ['fog', 'fog', 0], [-122.4402, 37.8086], {eye: [3480, -1312, 14], look: [2490, -1173, 4], fov: 34, lens: -.08, sun: [100, 16], fog: 1, disc: [.5, .77, .05, .9], tall: {look: [2529, -1003, 14], fov: 44, lens: .08, disc: [.22, .85, .036, .9]}, stage: [3350, -1254, 2.2, 36]}),
@@ -18,7 +18,7 @@ export const PLACES = [
   P('weave', 'Golden Gate', '5:50 PM', '金门织索', ['gold', 'gold', 0], [-122.4785, 37.8199], {eye: [3300, 700, 60], look: [2366, 342, 70], fov: 32, lens: -.04, sun: [262, 7], fog: .22, disc: [.655, .485, .12, 1], tall: {look: [2326, 475, 70], fov: 46, lens: .13, disc: [.55, .665, .075, 1]}, stage: [0, 0, 0, 300, {on: 'water'}]}),
   P('bob', 'A lit window', 'Night', '夜窗灯火', ['night', 'night', 0], [-122.4128, 37.8011], {eye: [6960, -2950, 235], look: [6194, -2307, 125], fov: 44, lens: -.05, sun: [140, 40], fog: .3, disc: [.89, .85, .06, 1], tall: {look: [6241, -2255, 125], fov: 54, lens: .1, disc: [.9, .85, .036, 1]}, stage: [6262, -1852, 60, 30]}),
 ];
-export const END = {id: 'end', hour: ['fog', 'fog', 0], eye: [-900, -350, 120], look: [-1898, -420, 100], fov: 34, lens: 0, sun: [262, 6], fog: .75, disc: [.8, .62, .06, 1], tall: {look: [-1895, -245, 100], fov: 44, lens: .12, disc: [.68, .76, .042, 1]}};
+export const END = {id: 'end', hour: ['fog', 'fog', 0], eye: [-900, -350, 120], look: [-1898, -420, 100], fov: 34, lens: 0, sun: [262, 6], fog: .75, disc: [.93, .68, .06, 1], tall: {look: [-1895, -245, 100], fov: 44, lens: .12, disc: [.68, .76, .042, 1]}};
 // Other views that can be asked for with E.emit('go', {view: 'bridge'}).
 export const VIEWS = {
   bridge: {id: 'bridge', hour: ['noon', 'gold', .3], eye: [-430, -60, 150], look: [60, -480, 138], fov: 42, sun: [240, 24], fog: .5, disc: [.2, .8, .05, 1]},

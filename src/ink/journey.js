@@ -12,7 +12,7 @@ const CSS = `.jr{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .jr path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.1 9;opacity:.75}
 .jr circle{fill:currentColor;opacity:.75}.jr circle.on{fill:#d23a22;opacity:1}
 .jr button{position:absolute;left:0;top:0;padding:0;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:transform}
-.jr.drag button{cursor:grabbing}.jr button:focus-visible{outline:2px solid currentColor;outline-offset:3px;color:var(--jr-ink,#1b1a1c)}
+.on-toy .jr button{cursor:pointer}.jr.drag button{cursor:grabbing}.jr button:focus-visible{outline:2px solid currentColor;outline-offset:3px;color:var(--jr-ink,#1b1a1c)}
 .jr i{position:absolute;inset:0;opacity:0;background:var(--jr-paper,#f3ece0);transition:opacity .22s linear}`;
 
 export async function create(E){
@@ -63,7 +63,7 @@ export async function create(E){
   const step = (c, s, o) => { if (c.f) return c.f.go(s, o); for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'fov', 'lens', 'side', 'far']) o[k] = mix(c.a[k], c.b[k], s); return o; };
 
   // ---- State.
-  const now = {}, want = {}, near2 = {}, J = {dragging: false, enabled: true, flying: false}; let u = -1, goal = -1, fly = null, view = null, aside = null, asideT = 0, lastPlace = -2, px = 0, py = 0, sx = 0, sy = 0, hover = false, slow = 0, off = false, zoom = 0, zoomAt = -1, wait = 0; J.wide = false; J.zoom = 0; // off: the camera is on a free flight, not on the line
+  const now = {}, want = {}, near2 = {}, J = {dragging: false, enabled: true, flying: false}; let u = -1, goal = -1, fly = null, view = null, aside = null, asideT = 0, before = null, lastPlace = -2, px = 0, py = 0, sx = 0, sy = 0, hover = false, slow = 0, off = false, zoom = 0, zoomAt = -1, wait = 0; J.wide = false; J.zoom = 0; // off: the camera is on a free flight, not on the line
   const wrap = p => Object.assign({}, p), held = (f, o) => { const s = clamp((f - .07) / .86); return o.go(smooth(s), want); }; // near a whole number the picture holds still
   const at0 = v => { const i = clamp(Math.floor(v + 1), 0, STOPS.length - 2); return held(v + 1 - i, way(i)); };
   Object.assign(now, poses[0]); Object.assign(want, poses[0]);
@@ -74,16 +74,16 @@ export async function create(E){
 
   let blink = 0;
   function go(i, {time} = {}){ // travel to stop i (-1 cover .. 9 end)
-    i = clamp(Math.round(i), -1, LAST); if (!fly && !aside && Math.abs(u - i) < .001 && goal === i) return Promise.resolve(); if (fly && !fly.still && J.flying && goal === i) return Promise.resolve();
-    leave(); goal = i; tell(i, false); fly?.done?.(); aside = null; J.flying = true;
-    if (E.reduced) { veil.style.opacity = 1; clearTimeout(blink); blink = setTimeout(() => { u = i; Object.assign(want, poses[i + 1]); Object.assign(now, want); fly = null; veil.style.opacity = 0; arrive(i); }, 230); return Promise.resolve(); }
+    i = clamp(Math.round(i), -1, LAST); if (!fly && !aside && Math.abs(u - i) < .001 && goal === i) { if (lastPlace !== i) { u = i; arrive(i); } /* the sun was let go where it was taken up */ return Promise.resolve(); } if (fly && !fly.still && J.flying && goal === i) return Promise.resolve();
+    leave(); goal = i; tell(i, false); fly?.done?.(); J.flying = true; // the colours of a view beside the line fade on the way (asideT)
+    if (E.reduced) { veil.style.opacity = 1; clearTimeout(blink); blink = setTimeout(() => { u = i; Object.assign(want, poses[i + 1]); Object.assign(now, want); fly = view = aside = null; asideT = 0; veil.style.opacity = 0; arrive(i); }, 230); return Promise.resolve(); }
     const whole = Math.abs(u - Math.round(u)) < .001, along = !off && zoom < .02 && Math.abs(i - u) <= 1.001 && !view;
     return new Promise(done => { const f = along ? null : flight(wrap(now), poses[i + 1]), t = along ? Math.max(.7, way(clamp(Math.floor(Math.min(u, i) + 1.0001), 0, STOPS.length - 2)).time * Math.pow(Math.abs(i - u), .6)) : f.time; off = !along; view = null; fly = {u0: u, u1: i, t: 0, T: time ?? t, f, ease: whole || !along, done}; });
   }
-  function visit(v){ if (!v) return Promise.resolve(); leave(); fly?.done?.(); J.flying = off = true; view = v; return new Promise(done => { const f = flight(wrap(now), pose(v)); fly = {u0: u, u1: u, t: 0, T: E.reduced ? .01 : f.time, f, ease: true, done, still: true}; }); }
+  function visit(v){ if (!v) return Promise.resolve(); before = aside && asideT > .001 ? Object.fromEntries(names.map(k => [k, U[k].value.isColor ? U[k].value.clone() : U[k].value])) : null; /* from one such view to the other: start at the colours on the screen */ leave(); fly?.done?.(); J.flying = off = true; view = v; return new Promise(done => { const f = flight(wrap(now), pose(v)); fly = {u0: u, u1: u, t: 0, T: E.reduced ? .01 : f.time, f, ease: true, done, still: true}; }); }
   J.go = (i, o) => typeof i === 'object' ? open(i) : go(i, o); J.step = d => go((J.flying ? goal : Math.round(u)) + d); J.cover = () => go(-1); J.end = () => go(LAST);
-  J.jump = i => { zoom = 0; off = false; i = i === 'cover' ? -1 : i === 'end' ? LAST : i; fly?.done?.(); fly = null; view = null; u = goal = clamp(i, -1, LAST); if (Number.isInteger(u)) Object.assign(want, poses[u + 1]); else at0(u); Object.assign(now, want); const n = Math.round(u); paint(0); if (Number.isInteger(u)) { lastPlace = -2; arrive(n); } };
-  J.setDay = v => { zoom = 0;  leave(); fly?.done?.(); fly = null; view = null; v = clamp(v, -1, LAST); const far = Math.abs(v - u) > .5; goal = u = v; if (far && !J.dragging) { Number.isInteger(u) ? Object.assign(want, poses[u + 1]) : at0(u); Object.assign(now, want); } if (Number.isInteger(u)) { lastPlace = u; wait = .3; } }; J.settle = () => go(Math.round(u));
+  J.jump = i => { zoom = asideT = 0; aside = null; off = false; i = i === 'cover' ? -1 : i === 'end' ? LAST : i; fly?.done?.(); fly = null; view = null; u = goal = clamp(i, -1, LAST); if (Number.isInteger(u)) Object.assign(want, poses[u + 1]); else at0(u); Object.assign(now, want); const n = Math.round(u); paint(0); if (Number.isInteger(u)) { lastPlace = -2; arrive(n); } };
+  J.setDay = v => { zoom = asideT = 0; aside = null; leave(); fly?.done?.(); fly = null; view = null; v = clamp(v, -1, LAST); const far = Math.abs(v - u) > .5; goal = u = v; if (far && !J.dragging) { Number.isInteger(u) ? Object.assign(want, poses[u + 1]) : at0(u); Object.assign(now, want); } if (Number.isInteger(u)) { lastPlace = u; wait = .3; } }; J.settle = () => go(Math.round(u));
   J.view = i => STOPS[i === 'cover' ? 0 : i === 'end' ? STOPS.length - 1 : i + 1]; J.pose = i => poses[i + 1]; J.top = top; J.flight = flight; J.stops = STOPS;
   Object.defineProperties(J, {day: {get: () => clamp(u, 0, LAST - 1)}, at: {get: () => u}, goal: {get: () => goal}, sun: {get: () => disc}}); J.shot = {position: new THREE.Vector3(), target: new THREE.Vector3(), fov: 30};
   const open = d => d?.view === 'cover' ? go(-1) : d?.view === 'end' ? go(LAST) : d?.view ? visit(VIEWS[d.view]) : Number.isFinite(d?.place) ? go(d.place) : null; E.on('go', open);
@@ -98,7 +98,7 @@ export async function create(E){
   let grab = null; sun.addEventListener('pointerenter', () => { hover = true; }); sun.addEventListener('pointerleave', () => { hover = false; });
   sun.addEventListener('pointerdown', e => { if (!ready() || e.button) return; e.preventDefault(); e.stopPropagation(); sun.setPointerCapture(e.pointerId); grab = {x: e.clientX / innerWidth - disc.x, y: 1 - e.clientY / innerHeight - disc.y, sx: e.clientX, sy: e.clientY, moved: false}; });
   sun.addEventListener('pointermove', e => { if (!grab) return; if (!grab.moved) { if (Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 5) return; grab.moved = true; leave(); fly?.done?.(); fly = null; view = null; J.dragging = J.flying = true; if (u < 0) u = 0; E.emit('drag', true); } grab.want = closest(e.clientX / innerWidth - grab.x, 1 - e.clientY / innerHeight - grab.y); });
-  const drop = () => { if (!grab) return; const g = grab; grab = null; if (g.moved) { J.dragging = false; E.emit('drag', false); go(clamp(Math.round(g.want ?? u), 0, LAST - 1)); } else go(u >= LAST - .01 ? -1 : (J.flying ? goal : Math.round(u)) + 1); };
+  const drop = () => { if (!grab) return; const g = grab; grab = null; if (g.moved) { J.dragging = false; E.emit('drag', false); go(clamp(Math.round(g.want ?? u), 0, LAST - 1)); } else if (!J.flying && E.press?.(g.sx, g.sy)) return; else go(u >= LAST - .01 ? -1 : (J.flying ? goal : Math.round(u)) + 1); };
   sun.addEventListener('pointerup', drop); sun.addEventListener('pointercancel', drop); sun.addEventListener('click', e => { e.preventDefault(); if (e.detail === 0 && ready()) J.step(1); });
 
   // ---- Wheel, keys, swipe: one gesture, one place. Scenes can set E.grab = true while the visitor drags something in them.
@@ -112,7 +112,7 @@ export async function create(E){
   let sunU = -9, bead = -1, inkCss = '';
   function paint(){
     const i = clamp(Math.floor(u + 1), 0, STOPS.length - 2), f = clamp(u + 1 - i), t = smooth(clamp((f - .07) / .86)), A = STOPS[i], B = STOPS[i + 1]; tint(mood[i], mood[i + 1], t);
-    if (asideT > .001 && aside && other.get(aside)) { const o = other.get(aside); for (const k of names) { const v = U[k].value; if (v.isColor) v.lerp(o[k], asideT); else U[k].value = mix(v, o[k], asideT); } }
+    if ((asideT > .001 || before && view) && aside && other.get(aside)) { const o = other.get(aside); for (const k of names) { if (before && view) U[k].value.isColor ? U[k].value.copy(before[k]) : U[k].value = before[k]; const v = U[k].value; if (v.isColor) v.lerp(o[k], asideT); else U[k].value = mix(v, o[k], asideT); } }
     let az = B.sun[0] - A.sun[0]; az -= Math.round(az / 360) * 360; E.setSun(A.sun[0] + az * t, mix(A.sun[1], B.sun[1], t));
     onLine(u); const a = dots[i], b = dots[i + 1]; disc.x = P.x; disc.y = P.y; disc.r = mix(a[2], b[2], t); E.sunAt.set(P.x, P.y, disc.r, mix(a[3], b[3], t)); E.day = clamp(u, 0, LAST - 1);
     if (Math.abs(sunU - u) > 1e-5 || J.dirty) { sunU = u; J.dirty = false; const R = Math.max(disc.r * innerHeight, 30); sun.style.width = sun.style.height = (R * 2).toFixed(0) + 'px'; sun.style.transform = `translate(${(disc.x * innerWidth - R).toFixed(1)}px,${((1 - disc.y) * innerHeight - R).toFixed(1)}px)`;
@@ -128,6 +128,7 @@ export async function create(E){
       if (k >= 1) { const f = fly; if (!f.still) { u = f.u1; Object.assign(want, poses[u + 1]); asideT = 0; aside = null; arrive(u); } else { fly = null; J.flying = false; E.emit('view', view); } f.done?.(); } }
     else if (grab?.moved && grab.want != null) { u += (grab.want - u) * (1 - Math.exp(-dt * 9)); at0(u); }
     else if (!view) { if (Number.isInteger(u)) Object.assign(want, poses[u + 1]); else at0(u); }
+    if (!fly && !view && aside && (asideT = Math.max(0, asideT - dt * 1.8)) === 0) aside = null; // the sun was taken in hand there
     if (fly) zoom = 0; else if (!view) { // walk up to the scene, or step back from it
       const c = Number.isInteger(u) ? closer(u) : closer(zoomAt), to = c && Number.isInteger(u) && !J.wide && !J.dragging && (wait -= dt) <= 0 ? 1 : 0; if (Number.isInteger(u)) zoomAt = u; const was = zoom; if (c) { zoom = clamp(zoom + Math.sign(to - zoom) * dt / (E.reduced ? .01 : to ? c.time : c.time * .5), 0, 1); if (zoom > 0) { if (J.dragging || !Number.isInteger(u)) { const e = smooth(zoom); step(c, 1, near2); for (const k of ['x', 'y', 'z', 'pitch', 'fov', 'lens', 'side', 'far']) want[k] = mix(want[k], near2[k], e); want.yaw = mix(want.yaw, near(near2.yaw, want.yaw), e); } else step(c, smooth(zoom), want); } } else zoom = 0; if ((was < 1) !== (zoom < 1)) E.emit('closer', {place: zoomAt, near: zoom === 1}); }
     J.zoom = zoom;

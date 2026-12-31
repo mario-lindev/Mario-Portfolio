@@ -97,29 +97,32 @@ export function plain(box){
 
 export async function create(E){
   const root = html(`<div class="ink-words" data-view="opening">
-    <header class="top" inert><a class="me" href="#">${NAME}${seal}</a><ul><li><button type="button" class="play">${words.play}</button></li><li><a href="#about">${words.about}</a></li><li><button type="button" class="sound" aria-pressed="false">${words.sound} <span>${words.off}</span></button></li></ul></header>
+    <header class="top" inert><a class="me" href="#">${NAME}${seal}</a><ul><li><button type="button" class="play" data-go="bridge">${words.play}</button></li><li><button type="button" class="play" data-go="chinatown">${words.town}</button></li><li><a href="#about">${words.about}</a></li><li><button type="button" class="sound" aria-pressed="false">${words.sound} <span>${words.off}</span></button></li></ul></header>
     <section class="cover" aria-label="${NAME}" inert><div class="mist" aria-hidden="true"></div><p class="zh" ${zh}><span>${cover.title}</span>${seal}</p><div><h1>${NAME}</h1><p class="lede">${esc(cover.line)}</p></div></section>
     <p class="hint" aria-hidden="true"><svg viewBox="0 0 46 12" width="46" height="12"><path d="M1 7.5C9 4 20 9 44 5.2M36 1.5C39 3.4 42 4.6 45 5.1 42 6.3 39.6 8 37.6 10.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span></span></p>
     <section class="view" aria-labelledby="ink-name" inert><div class="mist" aria-hidden="true"></div><p class="zh" ${zh}></p><div><p class="when"></p><h2 id="ink-name" tabindex="-1"></h2><p class="lede"></p><div class="acts"><button type="button" class="more" aria-expanded="false">${words.more}</button><a class="turn before" href="#"><span aria-hidden="true">←</span></a><a class="turn after" href="#"><span aria-hidden="true">→</span></a></div></div></section>
-    <section class="strings" aria-label="${words.play}" inert><div class="mist" aria-hidden="true"></div><p>${esc(words.strings)}</p><button type="button" class="more back">${words.back}</button></section>
+    <section class="strings" inert><div class="mist" aria-hidden="true"></div><p></p><button type="button" class="more back">${words.back}</button></section>
     <section class="slip" aria-labelledby="ink-slip" inert><i class="rod first" aria-hidden="true"></i><div class="paper"><div class="roll" data-scroll tabindex="0" role="group" aria-labelledby="ink-slip"></div></div><i class="rod second" aria-hidden="true"></i><button type="button" class="close">${words.close}</button></section>
     <nav class="day" aria-label="${cover.list}" inert><i class="sun" aria-hidden="true"></i><ol>${LIST.map((p, i) => `<li><a href="#${p.id}"><b>${esc(p.name)}</b><small>${esc(p.hourly ?? p.clock)}</small></a></li>`).join('')}</ol></nav>
     <p class="said" role="status"></p></div>`);
   const $ = s => root.querySelector(s), top = $('.top'), front = $('.cover'), view = $('.view'), slip = $('.slip'), roll = $('.roll'), nav = $('.day'), sun = $('.day .sun'), hint = $('.hint'), more = $('.more'), name = $('#ink-name'), strings = $('.strings');
   root.insertAdjacentHTML('beforeend', FILTERS); E.ui.append(root); wire(roll); $('.hint span').textContent = matchMedia('(pointer: coarse)').matches ? cover.touch : cover.hint;
 
-  // where: opening, away, cover, place, end or bridge. open: the slip is unrolled (at the end it always is).
+  // Two views lie beside the line of the day: the bridge as a piano, and Chinatown at New Year. They have no address of their own.
+  const ASIDE = {bridge: [words.play, words.strings, COVER], chinatown: [words.town, words.dragon, COLOURS.night]};
+  // where: opening, away, cover, place, end, bridge or chinatown. open: the slip is unrolled (at the end it always is).
   let where = 'opening', at = -1, open = false, look = null, seen = NaN, asked = false, byKey = false, byHistory = null, last = -1, filled = '', sound = false, sunX = '', lineW = 0;
   const key = () => location.hash.slice(1).replace('project/', ''), known = k => index(k) >= 0 || k === 'about';
-  const here = () => where === 'bridge' ? null : where === 'place' ? LIST[at].id : where === 'end' ? 'about' : '';
+  const here = () => ASIDE[where] || where === 'away' ? null : where === 'place' ? LIST[at].id : where === 'end' ? 'about' : '';
   const say = t => { $('.said').textContent = t; };
   // The address follows the visitor. A trip that was asked for is a new entry for Back; dragging the sun past places is not.
-  function address(k, push, keep){ document.title = k ? `${k === 'about' ? words.about : LIST[index(k)].name} · ${NAME}` : NAME; const back = byHistory === k; byHistory = null; if (back) return; const same = key() === k; if (same && (keep || !history.state?.slip)) return; history[push && !same ? 'pushState' : 'replaceState'](null, '', k ? '#' + k : location.pathname + location.search); }
+  // An open slip is an entry of its own; whoever travels on from it takes that entry along, so that Back never lands on a slip that is no longer open.
+  function address(k, push, keep){ document.title = k ? `${k === 'about' ? words.about : LIST[index(k)].name} · ${NAME}` : NAME; const back = byHistory === k; byHistory = null; if (back) return; const same = key() === k; const slipped = !!history.state?.slip; if (same) { if (slipped && !keep) history.back(); return; } history[push && !slipped ? 'pushState' : 'replaceState'](null, '', k ? '#' + k : location.pathname + location.search); }
   const set = (el, on) => { if (el.inert === on) el.inert = !on; el.classList.toggle('on', on); };
   function render(){
     const ready = where !== 'opening'; root.dataset.view = where; root.dataset.slip = open ? 'open' : '';
-    set(top, ready); set(nav, ready); set(front, where === 'cover'); set(strings, where === 'bridge'); root.dataset.name = E.parts?.opening?.title ? 'painted' : ''; hint.classList.toggle('on', where === 'cover'); set(view, where === 'place' && !open); set(slip, open); more.setAttribute('aria-expanded', open);
-    const now = here(); for (const a of root.querySelectorAll('.day a, .top a')) a.hash.slice(1) === now && ready && where !== 'away' && where !== 'bridge' ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+    set(top, ready); set(nav, ready); set(front, where === 'cover'); set(strings, !!ASIDE[where]); root.dataset.name = E.parts?.opening?.title ? 'painted' : ''; hint.classList.toggle('on', where === 'cover'); set(view, where === 'place' && !open); set(slip, open); more.setAttribute('aria-expanded', open);
+    const now = here(); for (const a of root.querySelectorAll('.day a, .top a')) a.hash.slice(1) === now && ready && now !== null ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
   }
   function tint(i, c = i < 0 ? COVER : LOOKS[i]){ if (look !== c) { look = c; paint(root, c); E.ui.style.setProperty('--note', c.mist); E.ui.style.setProperty('--note-ink', c.text); } }
   function inscribe(i){
@@ -136,7 +139,7 @@ export async function create(E){
   // ---- Travelling ----
   const go = k => { const i = index(k); E.emit('go', i >= 0 ? {place: i} : {view: k === 'about' ? 'end' : 'cover'}); };
   function arrive(next, i = -1){
-    const from = where, push = from !== 'opening' && (asked || from === 'cover' || from === 'end' || (from === 'away' && !key())), reread = from === 'opening' && next === 'place' && !!history.state?.slip && key() === LIST[i].id; asked = false; where = next; at = i; last = next === 'place' ? i : next === 'end' ? 'end' : -1;
+    const from = where, push = from !== 'opening' && (asked || from === 'cover' || from === 'end' || (from === 'away' && !key())), reread = next === 'place' && (from === 'opening' || byHistory === LIST[i].id) && !!history.state?.slip && key() === LIST[i].id; asked = false; where = next; at = i; last = next === 'place' ? i : next === 'end' ? 'end' : -1;
     if (next === 'place') { inscribe(i); tint(i); } else if (next === 'cover') tint(-1); else if (next === 'end') tint(-1, FINAL);
     if (next !== 'end') rollUp(); address(here(), push, reread); if (next === 'end') unroll('about'); render();
     if (next === 'place') say(`${LIST[i].name}. ${LIST[i].when ?? LIST[i].clock + ', ' + LIST[i].place}.`); else if (next === 'end') say(words.about);
@@ -148,8 +151,9 @@ export async function create(E){
   E.on('home', () => { if (where !== 'cover') arrive('cover'); });
   E.on('end', () => { if (where !== 'end') arrive('end'); });
   E.on('leave', () => { if (where === 'opening' || where === 'away') return; where = 'away'; rollUp(); render(); });
-  E.on('go', d => { asked = true; if (d?.view === 'bridge') { where = 'away'; rollUp(); render(); } });
-  E.on('view', v => { if ((v?.id ?? v) !== 'bridge') return; where = 'bridge'; tint(-1); render(); say(words.strings); if (byKey) { byKey = false; $('.back').focus({preventScroll: true}); } });
+  E.on('go', d => { asked = true; if (ASIDE[d?.view]) { where = 'away'; rollUp(); render(); } });
+  E.on('travel', () => { if (ASIDE[where]) { where = 'away'; render(); } });
+  E.on('view', v => { const id = v?.id ?? v, a = ASIDE[id]; if (!a) return; where = id; strings.setAttribute('aria-label', a[0]); strings.querySelector('p').textContent = a[1]; tint(-1, a[2]); render(); say(a[1]); if (byKey) { byKey = false; $('.back').focus({preventScroll: true}); } });
   E.on('sound', v => { sound = !!(v?.on ?? v); const b = $('.sound'); b.setAttribute('aria-pressed', sound); b.lastElementChild.textContent = sound ? words.on : words.off; });
 
   root.addEventListener('click', e => {
@@ -158,7 +162,7 @@ export async function create(E){
   });
   more.addEventListener('click', () => { history.pushState({slip: 1}, '', '#' + LIST[at].id); unroll(LIST[at].id); $('#ink-slip').focus({preventScroll: true}); });
   function close(){ if (!open) return; if (where === 'end') { byKey = true; return go(''); } rollUp(); more.focus({preventScroll: true}); if (history.state?.slip) history.back(); }
-  $('.play').addEventListener('click', e => { if (where === 'bridge') return; byKey = e.detail === 0; E.emit('go', {view: 'bridge'}); });
+  for (const b of root.querySelectorAll('.play')) b.addEventListener('click', e => { if (where === b.dataset.go) return; byKey = e.detail === 0; E.emit('go', {view: b.dataset.go}); });
   $('.back').addEventListener('click', e => { byKey = e.detail === 0; E.emit('go', last === 'end' ? {view: 'end'} : last >= 0 ? {place: last} : {view: 'cover'}); });
   $('.close').addEventListener('click', close);
   $('.sound').addEventListener('click', () => E.emit('sound', !sound));
@@ -167,7 +171,7 @@ export async function create(E){
     if (k === here()) { if (where === 'place') { if (history.state?.slip) unroll(k); else if (open) { rollUp(); more.focus({preventScroll: true}); } } return; }
     byHistory = k; go(k);
   });
-  addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (open) { e.preventDefault(); close(); } else if (where === 'bridge') { e.preventDefault(); $('.back').click(); } });
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (open) { e.preventDefault(); close(); } else if (ASIDE[where]) { e.preventDefault(); $('.back').click(); } });
   // The wheel, the arrow keys and the finger read the slip; they do not move the sun.
   const side = () => roll.scrollWidth > roll.clientWidth + 2 && roll.scrollHeight <= roll.clientHeight + 2 || slip.classList.contains('end');
   roll.addEventListener('wheel', e => { e.stopPropagation(); if (side() && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); roll.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 18 : 1); } }, {passive: false});

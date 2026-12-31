@@ -9,7 +9,7 @@ export const cover = {
   line: 'I’m a ninth grader at Leland High School in San Jose. I build robots, tools and software.',
   hint: 'Move the sun', touch: 'Drag the sun', list: 'Nine projects'
 };
-export const words = {more: 'Read more', close: 'Close', why: 'Why here', about: 'About', previous: 'Previous', next: 'Next', play: 'Play the bridge', strings: 'The cables are piano strings. Draw across them.', back: 'Back', sound: 'Sound', on: 'on', off: 'off'};
+export const words = {more: 'Read more', close: 'Close', why: 'Why here', about: 'About', previous: 'Previous', next: 'Next', play: 'Play the bridge', strings: 'The cables are piano strings. Draw across them.', town: 'Chinatown', dragon: 'The New Year dragon is on Grant Avenue. Press it.', back: 'Back', sound: 'Sound', on: 'on', off: 'off'};
 
 // title: four characters, read from top to bottom. why: a checked fact about the place, and what the project has to do with it.
 export const views = {

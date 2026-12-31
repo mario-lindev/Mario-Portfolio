@@ -160,6 +160,7 @@
   .top ul {gap: 2px}
   .top .play {display: none}
   [data-view='cover'] .play {display: inline-flex}
+  [data-view='cover'] .top ul {flex-wrap: wrap; justify-content: flex-end; gap: 0} [data-view='cover'] .top :is(a, button) {padding: 0 5px; font-size: min(15.5px, 4.35vw)}
   .strings {left: 0; right: 0; bottom: 0; transform: none; padding: 26px 18px 18px; font-size: 17px; white-space: normal; justify-content: space-between}
   .strings .mist {inset: -30px 0 0}
   .slip.end .roll {max-height: 42dvh}

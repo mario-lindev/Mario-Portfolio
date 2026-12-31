@@ -68,6 +68,13 @@
 .slip .why, .last-scroll .from {color: #1d1a18} .slip .why h3 {color: #55493c; margin-bottom: .16em}
 
 @media (min-width: 760px) {.slip.end {width: clamp(600px, 62vw, 1100px)}}
+@media (min-width: 760px) and (max-height: 480px) {.slip.end {width: 56vw}}
+/* Small laptops: a tighter hand, so that the first sheet of the last scroll is whole */
+@media (min-width: 760px) and (max-width: 1240px) and (min-height: 481px) {
+  .slip.end {width: min(clamp(640px, 66vw, 760px), 100vw - 330px)} /* the seal needs its room */ @media (max-aspect-ratio: 5/6) {.slip.end {width: 700px}}
+  .last-scroll .who {width: 330px; gap: 14px} .last-scroll .who .zh {font-size: 33px} .last-scroll h2 {font-size: 56px} .last-scroll .lede {font-size: 18px; width: 246px} .last-scroll .who .seal {font-size: 28px; right: -8px; bottom: -22px}
+  .last-scroll .from {width: 246px; margin: 26px 0 0 40px; padding: 15px 16px 13px 20px; font-size: 16px} .last-scroll .pressed {width: 74px; left: -36px; top: -34px} .last-scroll .drops {left: 306px}
+}
 @media (min-width: 760px) and (max-height: 700px) {
   .slip.end {bottom: 84px} .last-scroll {padding: 18px 40px 74px 28px; font-size: 16px; line-height: 1.38} .last-scroll h2 {font-size: 66px} .last-scroll .who .zh {font-size: 37px} .last-scroll .lede {font-size: 18.5px} .last-scroll .quoted blockquote p {font-size: 28px} .last-scroll .foot {height: 76px} .last-scroll .foot .sketch {width: 78px}
 }

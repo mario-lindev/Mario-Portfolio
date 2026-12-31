@@ -29,8 +29,11 @@ export async function start(root){
   let stop = null; for (const n of ['place', 'home', 'end', 'leave']) on(n, i => { stop = n === 'leave' ? null : [n, i]; }); // where the visitor stands, for parts that come late
   const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let hover = null, moved = false, down = null, playing = true;
   const find = () => { ray.setFromCamera(p, E.camera); let best = null; for (const h of E.hits) { let o = h.object, seen = !!o; for (; o; o = o.parent) if (!o.visible) { seen = false; break; } if (!seen) continue; const r = ray.intersectObject(h.object, true)[0]; if (r && (!best || r.distance < best.r.distance)) best = {h, r}; } return best; };
-  const place = e => p.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), leave = () => { hover?.onLeave?.(); hover = null; tip.hidden = true; canvas.style.cursor = ''; };
-  canvas.addEventListener('pointermove', e => { place(e); moved = e.pointerType !== 'touch'; tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 240)}px, ${Math.min(e.clientY + 20, innerHeight - 60)}px)`; }); canvas.addEventListener('pointerleave', leave); on('leave', leave);
+  const place = e => p.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), leave = () => { hover?.onLeave?.(); hover = null; tip.hidden = true; canvas.style.cursor = ''; ui.classList.remove('on-toy'); };
+  const over = e => { place(e); moved = e.pointerType !== 'touch'; tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 240)}px, ${Math.min(e.clientY + 20, innerHeight - 60)}px)`; }; canvas.addEventListener('pointermove', over); canvas.addEventListener('pointerleave', leave); on('leave', leave);
+  // The button on the sun lies over the picture. What stands in front of the sun can still be seen under the pointer and pressed; a drag always moves the sun.
+  const onSun = e => !!e.target.closest?.('.jr button'); ui.addEventListener('pointermove', e => { if (onSun(e)) over(e); }); ui.addEventListener('pointerout', e => { if (onSun(e)) leave(); });
+  E.press = (x, y) => { if (playing) return false; place({clientX: x, clientY: y}); const f = find(); f?.h.onClick?.(f.r); return !!f; };
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, !!J?.dragging]; });
   canvas.addEventListener('click', e => { if (playing || !down || down[2] || J?.dragging || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return; place(e); const f = find(); if (f) f.h.onClick?.(f.r); else E.water?.(e.clientX, e.clientY); });
   // Blank paper first, then the leaf, then the city. While the city is still on its way the leaf settles more and more slowly and lies on the paper until it can go on.
@@ -40,7 +43,7 @@ export async function start(root){
   let last = performance.now(), n = 0; const broken = new Set(), watch = pacer(E, still);
   E.renderer.setAnimationLoop(now => { const gap = now - last, dt = Math.min(.05, gap / 1000), t = now / 1000; last = now; if (!E.parts.journey) E.cover();
     for (const k of ['journey', 'opening', 'words', 'scenesA', 'scenesB', 'art']) if (!broken.has(k)) try { E.parts[k]?.update?.(k === 'opening' ? dt * pace(dt) : dt, t); } catch (e) { broken.add(k); console.error('update ' + k, e); }
-    if (moved && !playing && n % 3 === 0) { moved = false; const f = J?.dragging ? null : find()?.h ?? null; if (f !== hover) { leave(); hover = f; f?.onEnter?.(); canvas.style.cursor = f ? 'pointer' : ''; tip.hidden = !f?.label; if (f?.label) tip.textContent = f.label; } }
+    if (moved && !playing && n % 3 === 0) { moved = false; const f = J?.dragging ? null : find()?.h ?? null; if (f !== hover) { leave(); hover = f; f?.onEnter?.(); canvas.style.cursor = f ? 'pointer' : ''; ui.classList.toggle('on-toy', !!f); tip.hidden = !f?.label; if (f?.label) tip.textContent = f.label; } }
     E.render(dt, t); if (!n++) canvas.style.visibility = ''; if (window.__ink.ready) watch(gap); });
   window.__ink = {E, get frames(){ return n; }, PLACES, uniforms};
   E.setReveal(0);
