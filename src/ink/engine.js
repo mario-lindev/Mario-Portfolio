@@ -83,8 +83,8 @@ export async function engine(canvas, {dpr = Math.min(devicePixelRatio, 1.5), red
     cover(){ const v = W / h < .8 ? {...COVER, ...COVER.tall} : COVER, d = v.disc; if (!E.coverPose) { setPalette(...v.hour); uniforms.uFogAmt.value = v.fog; E.setSun(...v.sun); } E.coverPose = {eye: [v.eye[0], v.eye[1], v.eye[2]], look: v.look, fov: v.fov}; sunAt.set(...d); camera.setViewOffset(W, h, (v.side ?? 0) * W, (v.lens ?? 0) * h, W, h); },
     // The opening: v 0 = blank paper, 1 = finished. x, z: where the ink starts, in painting units (at(east, north) gives them).
     setReveal(v, x = 0, z = 0){ uniforms.uReveal.value.set(v, x, z, 0); }, blank(v){ uniforms.uBlank.value = v; },
-    // 0 phone or slow computer, 1 middle, 2 full.
-    quality(l){ level = Math.max(0, Math.min(2, l | 0)); paint.detail([16, 24, 32][level], [0, 2, 4][level]); share(); const w = W; W = 0; if (w) E.resize(w, h, D); }, get level(){ return level; },
+    // 0 slow phone or computer, 1 middle (every phone starts here; main.js steps down if it is slow), 2 full.
+    quality(l){ level = l === 'phone' ? 1 : Math.max(0, Math.min(2, l | 0)); paint.detail([16, 24, 32][level], [0, 2, 4][level]); share(); const w = W; W = 0; if (w) E.resize(w, h, D); }, get level(){ return level; },
     render(dt, t){ renderer.info.reset(); uniforms.uTime.value = t; camera.updateMatrixWorld(); if (!built) { paint.after.visible = false; paint.draw(bare, camera); paint.after.visible = true; return; } eye.copy(camera, false); eye.position.set(camera.position.x * 100, camera.position.y * 100 / VE, camera.position.z * 100); eye.updateMatrixWorld(); const f = uniforms.uFlip.value; marks?.update?.(dt, t); key.color.copy(white); fill.intensity = 2.1 - 1.1 * f; key.intensity = 1.5 - .7 * f; hills.update(camera); sea.update(camera); houses.update(camera); if (coming) { dabs.grow = Math.min(1, dabs.grow + dt / 1.6); coming.value += dt * .035; if (dabs.grow >= 1 && coming.value > .06) { coming.value = 9; coming = null; } } dabs?.update(camera); paint.draw(world, camera); }};
   if (!early) { await E.build(); await E.green; E.empty(); }
   return E;

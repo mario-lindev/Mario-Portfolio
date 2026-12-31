@@ -111,7 +111,7 @@ export async function create(E){
   // where: opening, away, cover, place, end or bridge. open: the slip is unrolled (at the end it always is).
   let where = 'opening', at = -1, open = false, look = null, seen = NaN, asked = false, byKey = false, byHistory = null, last = -1, filled = '', sound = false, sunX = '', lineW = 0;
   const key = () => location.hash.slice(1).replace('project/', ''), known = k => index(k) >= 0 || k === 'about';
-  const here = () => where === 'place' ? LIST[at].id : where === 'end' ? 'about' : '';
+  const here = () => where === 'bridge' ? null : where === 'place' ? LIST[at].id : where === 'end' ? 'about' : '';
   const say = t => { $('.said').textContent = t; };
   // The address follows the visitor. A trip that was asked for is a new entry for Back; dragging the sun past places is not.
   function address(k, push, keep){ document.title = k ? `${k === 'about' ? words.about : LIST[index(k)].name} · ${NAME}` : NAME; const back = byHistory === k; byHistory = null; if (back) return; const same = key() === k; if (same && (keep || !history.state?.slip)) return; history[push && !same ? 'pushState' : 'replaceState'](null, '', k ? '#' + k : location.pathname + location.search); }

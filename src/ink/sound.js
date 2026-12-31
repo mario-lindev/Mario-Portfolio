@@ -5,12 +5,12 @@ const RATE = 32000, LOW = 29, STEP = 4, KEYS = 18, rnd = (a, b) => a + Math.rand
 // One piano note, both ears, worked out in a worker so that the picture never stops. Three strings a key, a little out of tune with each other: that is where the slow swell and the long second half of the note come from.
 function strings(rate, low, step, keys){
   const TAU = Math.PI * 2, make = midi => {
-    const f = 440 * 2 ** ((midi - 69) / 12), secs = Math.min(7, 2.4 + 300 / f), n = Math.floor(secs * rate), out = [new Float32Array(n), new Float32Array(n)], stiff = 9e-5 * 2 ** ((midi - 40) / 13), most = Math.min(34, Math.floor(rate * .43 / f));
+    const f = 440 * 2 ** ((midi - 69) / 12), secs = Math.min(7.5, 3 + 330 / f), n = Math.floor(secs * rate), out = [new Float32Array(n), new Float32Array(n)], stiff = 9e-5 * 2 ** ((midi - 40) / 13), most = Math.min(34, Math.floor(rate * .43 / f));
     let seed = midi * 7919 + 1; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     for (let k = 1; k <= most; k++) {
       const fk = f * k * Math.sqrt(1 + stiff * k * k); if (fk > rate * .44) break;
       // The hammer strikes an eighth of the way along the string, and its felt swallows the high overtones.
-      const a = (Math.abs(Math.sin(k * Math.PI / 7.9)) + .06) * Math.exp(-k * (.04 + midi * .0031)) / k ** .6, fast = (.9 + midi * .02) * (1 + k * .22), slow = fast * .19;
+      const a = (Math.abs(Math.sin(k * Math.PI / 7.9)) + .06) * Math.exp(-k * (.04 + midi * .0031)) / k ** .6, fast = (.75 + midi * .0165) * (1 + k * .22), slow = fast * .19;
       for (const [cents, share] of [[-.55, .36], [.1, .38], [.7, .26]]) {
         const w = TAU * fk * 2 ** (cents / 1200) / rate, c = 2 * Math.cos(w), kf = Math.exp(-fast / rate), ks = Math.exp(-slow / rate);
         for (let ear = 0; ear < 2; ear++) { const d = out[ear], ph = r() * .9 + ear * .5 * r(), lean = 1 + (ear ? 1 : -1) * (.5 - (midi - 29) / 68) * .22; let s1 = Math.sin(ph - w), s2 = Math.sin(ph - 2 * w), ef = a * share * .7 * lean, es = a * share * .3 * lean; for (let i = 0; i < n; i++) { const s = c * s1 - s2; s2 = s1; s1 = s; d[i] += s * (ef + es); ef *= kf; es *= ks; } }
@@ -66,7 +66,7 @@ export function createSound(E){
     update(dt, near = 0, shore = .5){
       clock += dt; if (!ac) { if (wanted) setSound(true); return; } if (!wanted || !beds) return;
       const now = ac.currentTime, night = uniforms.uFlip.value, fog = uniforms.uFogAmt.value, gust = .5 + .5 * Math.sin(clock * .23) * Math.sin(clock * .071 + 2);
-      if ((next.wave -= dt) < 0) { next.wave = .3; const set = (p, v) => p.setTargetAtTime(v, now, .6), up = clamp(E.camera.position.y / 6); set(beds.wind.g.gain, .035 + .05 * gust + .06 * up); set(beds.wind.b.frequency, 240 + 380 * gust); set(beds.high.g.gain, (.004 + .015 * gust * gust) * (1 - .6 * night)); set(beds.sea.g.gain, (.02 + .13 * shore) * (.4 + .6 * Math.sin(clock * .55) ** 2)); set(beds.wire.gain, .05 * near * (.4 + .6 * gust)); }
+      if ((next.wave -= dt) < 0) { next.wave = .3; const set = (p, v) => p.setTargetAtTime(v, now, .6), up = clamp(E.camera.position.y / 6); set(beds.wind.g.gain, .035 + .05 * gust + .06 * up); set(beds.wind.b.frequency, 240 + 380 * gust); set(beds.high.g.gain, (.004 + .015 * gust * gust) * (1 - .6 * night)); set(beds.sea.g.gain, (.02 + .13 * shore) * (.4 + .6 * Math.sin(clock * .55) ** 2)); set(beds.wire.gain, .03 * near * (.4 + .6 * gust)); }
       if ((next.gull -= dt) < 0) { next.gull = rnd(9, 26); if (night < .3 && shore > .1) gull(); }
       if ((next.horn -= dt) < 0) { next.horn = rnd(28, 55); if (fog > .45 || night > .5) horn(); }
       if ((next.night -= dt) < 0) { next.night = rnd(.7, 2.4); if (night > .6) cricket(); }
@@ -78,6 +78,7 @@ export function createSound(E){
     press(){ if (can()) hiss('bandpass', 700, 1.2, .14, .5, .5); },
     stamp(v = 1){ if (can()) { tone('sine', 120, 46, .7 * v, .002, .3); tone('sine', 245, 150, .5 * v, .001, .12); tone('triangle', 520, 390, .16 * v, .001, .05); hiss('lowpass', 1100, .6, .7 * v, .001, .09); hiss('bandpass', 1900, .8, .08, .01, .3); tone('sine', 70, 36, .3 * v, .003, .6, wet); } },
     carve(){ if (can()) hiss('bandpass', rnd(2000, 3000), 2.4, .4, .004, .09); },
+    drop(){ if (can()) { tone('sine', 520, 980, .1, .002, .07); hiss('bandpass', 1500, .8, .05, .004, .12); } }, nip(){ if (can()) tone('triangle', 1500, 700, .07, .001, .035); },
     splash(near = 1){ if (can()) { hiss('bandpass', 900, .6, .4 * near, .01, .35); hiss('bandpass', 2100, .6, .16 * near, .03, .6); } },
     drop(){ if (can()) { tone('sine', 520, 1300, .05, .004, .09); tone('sine', 520, 1300, .04, .004, .1, wet); } },
     // A drum and small cymbals for the dragon.

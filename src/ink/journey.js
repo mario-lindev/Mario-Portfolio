@@ -72,10 +72,11 @@ export async function create(E){
   const leave = () => { if (lastPlace > -2) { E.emit('leave', lastPlace); lastPlace = -2; } };
   const arrive = i => { wait = .55; off = false; fly = null; J.flying = false; if (i !== lastPlace) { lastPlace = i; tell(i, true); } };
 
+  let blink = 0;
   function go(i, {time} = {}){ // travel to stop i (-1 cover .. 9 end)
-    i = clamp(Math.round(i), -1, LAST); if (!fly && !aside && Math.abs(u - i) < .001 && goal === i) return Promise.resolve();
+    i = clamp(Math.round(i), -1, LAST); if (!fly && !aside && Math.abs(u - i) < .001 && goal === i) return Promise.resolve(); if (fly && !fly.still && J.flying && goal === i) return Promise.resolve();
     leave(); goal = i; tell(i, false); fly?.done?.(); aside = null; J.flying = true;
-    if (E.reduced) { veil.style.opacity = 1; setTimeout(() => { u = i; Object.assign(want, poses[i + 1]); Object.assign(now, want); fly = null; veil.style.opacity = 0; arrive(i); }, 230); return Promise.resolve(); }
+    if (E.reduced) { veil.style.opacity = 1; clearTimeout(blink); blink = setTimeout(() => { u = i; Object.assign(want, poses[i + 1]); Object.assign(now, want); fly = null; veil.style.opacity = 0; arrive(i); }, 230); return Promise.resolve(); }
     const whole = Math.abs(u - Math.round(u)) < .001, along = !off && zoom < .02 && Math.abs(i - u) <= 1.001 && !view;
     return new Promise(done => { const f = along ? null : flight(wrap(now), poses[i + 1]), t = along ? Math.max(.7, way(clamp(Math.floor(Math.min(u, i) + 1.0001), 0, STOPS.length - 2)).time * Math.pow(Math.abs(i - u), .6)) : f.time; off = !along; view = null; fly = {u0: u, u1: i, t: 0, T: time ?? t, f, ease: whole || !along, done}; });
   }

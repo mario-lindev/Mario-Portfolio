@@ -43,7 +43,7 @@ The whole site is one living Chinese ink painting of San Francisco. Nine project
 - `engine.js`, `paint.js`, `palette.js`, `terrain.js`, `boxes.js`, `water.js`, `trees.js`, `threads.js`: the painted city. `palette.js` holds six hours (dawn, fog, noon, gold, smoke, night); every colour, also of the words, comes from it.
 - `places.js`: cameras, hours and stages, with a second view of each place for upright phones. `journey.js`: the sun and the travelling.
 - `opening.js`: leaf, bridge, city, name. It can be skipped; `?still` leaves it out.
-- `scenes-a.js` (places 1 to 5) and `scenes-b.js` (6 to 9): what can be touched. `art.js`: piano bridge, lighthouse, geese, shrimp, Chinatown, ball, seal. `sound.js`: all sound is computed, and the air of the city is silent until it is turned on.
+- `scenes-a.js` (places 1 to 5) and `scenes-b.js` (6 to 9): what can be touched. `art.js`: piano bridge, lighthouse, geese, shrimp, Chinatown, ball, seal. `shoal.js`: how the shrimp behave; they never follow the cursor (Mario, December 30, 2026): a quick hand scares them, a still hand draws one closer, a click drops a crumb. `sound.js`: all sound is computed, and the air of the city is silent until it is turned on.
 - `text.js`: all words that are not in `projects.js` or `profile.js`, and the credits. `words.js` sets them. The Chinese titles are also in `places.js`; change both.
 - Shared from before: `src/shrimp.js`, `src/bipedModel.js`, `src/sf/geo.js`, `src/sf/landmarks.js`.
 - Licences and origins of all data: `public/third-party-notices.txt`. The files made from OpenStreetMap carry the Open Database License, and its credit must stay on the page.

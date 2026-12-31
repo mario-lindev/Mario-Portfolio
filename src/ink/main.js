@@ -30,9 +30,9 @@ export async function start(root){
   const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let hover = null, moved = false, down = null, playing = true;
   const find = () => { ray.setFromCamera(p, E.camera); let best = null; for (const h of E.hits) { let o = h.object, seen = !!o; for (; o; o = o.parent) if (!o.visible) { seen = false; break; } if (!seen) continue; const r = ray.intersectObject(h.object, true)[0]; if (r && (!best || r.distance < best.r.distance)) best = {h, r}; } return best; };
   const place = e => p.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), leave = () => { hover?.onLeave?.(); hover = null; tip.hidden = true; canvas.style.cursor = ''; };
-  canvas.addEventListener('pointermove', e => { place(e); moved = e.pointerType !== 'touch'; tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 240)}px, ${Math.min(e.clientY + 20, innerHeight - 60)}px)`; }); canvas.addEventListener('pointerleave', leave);
+  canvas.addEventListener('pointermove', e => { place(e); moved = e.pointerType !== 'touch'; tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 240)}px, ${Math.min(e.clientY + 20, innerHeight - 60)}px)`; }); canvas.addEventListener('pointerleave', leave); on('leave', leave);
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, !!J?.dragging]; });
-  canvas.addEventListener('click', e => { if (playing || !down || down[2] || J?.dragging || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return; place(e); const f = find(); f?.h.onClick?.(f.r); });
+  canvas.addEventListener('click', e => { if (playing || !down || down[2] || J?.dragging || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return; place(e); const f = find(); if (f) f.h.onClick?.(f.r); else E.water?.(e.clientX, e.clientY); });
   // Blank paper first, then the leaf, then the city. While the city is still on its way the leaf settles more and more slowly and lies on the paper until it can go on.
   const LAND = 3.05; let ready = false, rate = 1, wantSkip = false; const late = () => { if (!ready && !E.over) gone(); }; setTimeout(late, 90000); /* the city never came, or not soon after a visitor asked to go on: the plain page has the same words */ const held = e => { const o = E.parts.opening; if (ready || !o?.playing || (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Shift' || e.key === 'Tab'))) return; const b = e.target?.closest?.('.ink-skip'); if (e.type === 'keydown' && b && (e.key === 'Enter' || e.key === ' ')) return; if (e.type === 'pointerdown' && e.target !== canvas) return; if (e.type === 'click' && !b) return; e.stopImmediatePropagation(); if (!wantSkip) setTimeout(late, 12000); wantSkip = true; };
   for (const k of ['pointerdown', 'keydown', 'click']) addEventListener(k, held, true);
@@ -51,7 +51,7 @@ export async function start(root){
   if (film && !reduced && !seen) shown = opening.play(); // the whole opening starts at once; the short ones wait for the city
   await city; ready = true; if (E.over) return; for (const k of ['pointerdown', 'keydown', 'click']) removeEventListener(k, held, true);
   const rest = Promise.resolve(E.green).then(() => Promise.all(['scenesA', 'scenesB', 'art'].map(make))).then(() => E.parts.art?.attach?.());
-  if (film) { shown ??= opening.play(); if (wantSkip) opening.skip(); await shown; } else { E.setReveal?.(1); E.blank?.(0); opening?.title?.show?.(1); if (wanted >= 0) J?.setDay?.(wanted); else if (about) J?.end?.(); else J?.cover?.(); }
+  if (film) { shown ??= opening.play(); if (wantSkip) opening.skip(); await shown; } else { E.setReveal?.(1); E.blank?.(0); opening?.title?.show?.(1); if (wanted >= 0) J?.setDay?.(wanted); else if (about) J?.jump?.('end'); else J?.cover?.(); }
   playing = false; emit('opening:done', true); if (!stop || cover) emit(...(wanted >= 0 ? ['place', wanted] : [about ? 'end' : 'home', true])); await rest; if (stop) emit(...stop); window.__ink.ready = true; E.warm();
   }
 }

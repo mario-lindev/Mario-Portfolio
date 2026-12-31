@@ -203,7 +203,6 @@
   .ink-ui:has(.ink-words[data-dark='yes']) .jr button::before {background: #f2c25a}
   .ink-ui:has(.ink-words[data-slip='open']) .jr button::before {display: none}
   @container (min-width: 80px) {.jr button::before {display: none}}
-  .ink-words .slip.end .close {top: 14px; right: 14px; z-index: 2}
 }
 /* Phones lying down: smaller words on the left, the scene on the right */
 @media (max-height: 480px) and (min-aspect-ratio: 13/10) {
@@ -218,6 +217,7 @@
   .acts {margin-top: 10px}
   .day {padding-bottom: 4px} .day a {min-height: 46px; padding-top: 4px} .day b {font-size: 13px; line-height: 1.1} .day small {font-size: 12px}
   .slip {bottom: 66px} .roll {max-height: calc(100vh - 150px)}
+  .ink-words .slip.end {bottom: 64px} .ink-words .slip.end .last-scroll {zoom: .8} .ink-words .slip.end .close {top: 8px !important; right: 24px !important; z-index: 2; background: var(--sheet) !important}
   .ink-ui > .scene-note {inset: auto 24px 66px auto !important; z-index: 3; max-width: 38vw !important; padding: 5px 10px !important; font-size: 14.5px !important; line-height: 1.25 !important}
   .ink-ui > .scene-tag {font-size: 14.5px !important; padding: 5px 10px !important}
   .ink-ui:has(.ink-words:not([data-view='place'])) > .scene-note, .ink-ui:has(.ink-words[data-slip='open']) > :is(.scene-note, .scene-tag) {visibility: hidden}
@@ -252,3 +252,4 @@
 .ink-plain .end {flex-wrap: wrap; gap: 40px 48px}
 .ink-plain .end .head {flex-basis: 100%; border: 0}
 .ink-plain .end .head h2 {margin-bottom: .2em}
+.ink-ui:has(.ink-words[data-slip='open']) > :is(.scene-note, .scene-tag) {visibility: hidden}
