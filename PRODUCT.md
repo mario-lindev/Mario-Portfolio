@@ -6,7 +6,7 @@
 web
 
 ## Purpose
-Mario Lin’s personal portfolio presents his current LinkedIn-listed work and background. React/Vite, with interactive Three.js brain and city scenes. Public repository: mario-lindev/Mario-Portfolio. Production domain: www.mariolin.com, Vercel project mario-portfolio.
+Mario Lin’s personal portfolio presents his current LinkedIn-listed work and background. Vite and Three.js: one interactive ink painting of San Francisco with nine projects (December 30, 2026, not yet published). Public repository: mario-lindev/Mario-Portfolio. Production domain: www.mariolin.com, Vercel project mario-portfolio.
 
 ## Current content authority
 Checked the signed-in LinkedIn profile and its complete Education, Experience, Languages, Organizations, and Projects pages on November 9, 2026. Use this current inventory; removed historical records must not be restored from old commits or conversations.
@@ -26,9 +26,13 @@ Checked the signed-in LinkedIn profile and its complete Education, Experience, L
 Stratford education (both elementary and middle school), its dates/diploma/activities, AMC 8/10 scores and grade/year references, basketball starting-point-guard/co-captain claims, old coding-school history, and obsolete school associations are removed from the public site. Do not reintroduce them. The ACDS tournament award itself remains supported.
 
 ## Design constraints
+Since December 30, 2026 the design follows `DESIGN.md`, "Nine Views of San Francisco". The next paragraph describes the site before it; readable text, accessible controls, 44px touch targets and no watercolor still apply.
+
 Refine the existing portfolio with rishithc.com’s observed Inter prose, Geist Mono identity/metadata, compact type scale, restrained blue links, and pale neutral surfaces. Preserve the existing interactive brain and city, accessible controls, model downloads, appearance, and user-started music. The watercolor background was removed at the user’s request; do not restore it. Keep body text readable and touch targets at least 44px.
 
 ## Runtime and provenance
+The new front page uses Three.js and GSAP, without React, and does not load the brain, the music or the self-hosted fonts. Origins and licences of its data are in `public/third-party-notices.txt`. The paragraph below describes the earlier site, whose files are still in the repository.
+
 React, React DOM, Three.js. Brain and city generation/check scripts remain reproducible. The hero uses the Pegasus fsaverage5 cortical model; keep solid distributed puzzle behavior and reduced-motion support. City supports assembly/exploded, full orbit, top view, reset, and keyboard navigation. No account, contact form backend, or analytics. Keep private environment files, node_modules, dist, and screenshots out of commits. Fonts are self-hosted with OFL licenses in public/fonts.
 
 ## New projects and contact fix
@@ -42,3 +46,7 @@ The signed-in LinkedIn Projects page now lists Ember (November 2026–present), 
 ## December 2026 correction
 
 List the internship as “Stealth AI Startup”, not Telem AI (Mario, December 3, 2026).
+
+## December 30, 2026: facts Mario gave for the new site
+
+Told directly by Mario, not on LinkedIn: lived in Kitchener, Ontario, until age four, then moved to the Bay Area; the family name is written 林; plays the piano. Use these as they are and add no other biography. Bob's place on the site, a lit window at night, is invented and is always described as made up.

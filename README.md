@@ -1,6 +1,6 @@
-# Mario Lin — Student, robotics & Auquara
+# Mario Lin: Nine Views of San Francisco
 
-A React/Vite portfolio with an interactive brain puzzle, an explorable Auquara city model, education and achievements, optional music, and light/dark appearance.
+A portfolio made as one living ink painting of San Francisco. Nine projects stand at nine places in the city, and the visitor moves the sun through one day. Built with Vite, Three.js and GSAP.
 
 ## Local development
 
@@ -21,16 +21,18 @@ This runs the city and brain geometry checks, then builds the site into `dist/`.
 
 ## Project layout
 
-- `src/main.jsx`: portfolio content, navigation, theme, and music controls.
-- `src/BrainScene.jsx` and `src/brainModel.js`: brain rendering, rotation, and puzzle timing.
-- `src/CityScene.jsx`, `src/auquaraModel.js`, and `src/physics.js`: city geometry, camera orbit, and spring interactions.
-- `src/style.css`: responsive layout, themes, accessibility preferences, and controls.
-- `public/audio/`: the user-supplied music track, loaded only when played.
-- `public/models/`: the brain puzzle and downloadable city GLB/CAD, metadata, and model documentation.
-- `scripts/`: offline geometry generators and checks. `scripts/assets/` holds the original brain model used only during generation.
-- `PRODUCT.md`, `DESIGN.md`, and `.impeccable/`: current product facts and design guidance.
+- `src/main.js`: starts the painting, or a plain page with the same words where WebGL2 is missing.
+- `src/ink/`: the painting, its places, scenes, sounds and words. `src/ink/text.js` holds the words.
+- `src/projects.js`, `src/profile.js`: facts about the projects and Mario.
+- `src/shrimp.js`, `src/bipedModel.js`, `src/sf/geo.js`, `src/sf/landmarks.js`: shared parts the painting uses.
+- `public/ink/`, `public/sf/`: city data, models and pictures. `public/models/`: downloadable project models.
+- `public/resume/`: the separate résumé page (resume.mariolin.com).
+- `scripts/`: geometry generators and checks for the Auquara and brain models.
+- `PRODUCT.md`: checked facts and content rules. `DESIGN.md`: the design and the sources for facts about the city.
 
-Generated build output, dependencies, logs, environment files, and review screenshots are ignored by Git.
+The remaining files in `src/`, `src/sf/` and `public/` belong to earlier versions and are not loaded by the front page.
+
+Generated build output, dependencies, logs, environment files and review screenshots are ignored by Git.
 
 ## Model maintenance
 
@@ -47,6 +49,6 @@ The brain puzzle keeps about 65% assembled while 37 rounded pieces fill scattere
 
 ## Content and credits
 
-Profile facts were checked on November 6, 2026 against [Mario’s LinkedIn](https://www.linkedin.com/in/mario-lin7/). The refresh adds Almaden Hacks co-founder/co-leader roles and HTML, and verifies education, awards, volunteering, and languages. Leadership dates come from the [Organizations section](https://www.linkedin.com/in/mario-lin7/details/organizations/), and HTML and project leadership from [Skills](https://www.linkedin.com/in/mario-lin7/details/skills/). The AMC 10 score is listed as 70/150. The Gold Coast floating-city scenario comes directly from Mario.
+Content rules and the date of the last LinkedIn check are in `PRODUCT.md`. Building outlines and street trees come from the City and County of San Francisco (DataSF), streets and woods from © OpenStreetMap contributors (ODbL), and hills from Mapzen terrain tiles. All origins and licences are in `public/third-party-notices.txt`.
 
-[ThreeUI](https://threeui.com/) inspired the original visual direction; its unused package and shaders have been removed. The brain derives from [Pegasus](https://github.com/rishith-c/pegasus/tree/52ba71e3b4bb53063eff035a6e2223388889ca1c), pinned to commit `52ba71e3b4bb53063eff035a6e2223388889ca1c`. License notices are consolidated in `public/third-party-notices.txt`. Interaction references include Apple’s fluid-interface principles and [Emil Kowalski’s guidance](https://emilkowal.ski/ui/good-vs-great-animations).
+The brain model of the earlier site derives from [Pegasus](https://github.com/rishith-c/pegasus/tree/52ba71e3b4bb53063eff035a6e2223388889ca1c).

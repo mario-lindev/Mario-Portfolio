@@ -1,0 +1,87 @@
+/* Scrolls made by hand: torn paper on worn silk, crooked rods, notes that were added later. Colours come from words.css. */
+.ink-filters {position: absolute}
+.sketch, .line, .rule, .drops {display: block; overflow: visible; fill: var(--text)} .sketch .red {fill: var(--red)}
+.sketch {width: 112px; opacity: .86}
+
+/* Paper */
+.ink-words .paper {background: none; border: 0; box-shadow: none; padding: 13px 0 15px}
+.paper::before, .paper::after {content: ''; position: absolute; z-index: -1; inset: 0}
+.ink-words .paper {isolation: isolate}
+.paper::before {inset: 1px 0 2px; z-index: -2; background: linear-gradient(180deg, rgba(60, 34, 8, .2), transparent 14px, transparent calc(100% - 15px), rgba(60, 34, 8, .24)), repeating-linear-gradient(91deg, rgba(90, 60, 20, .1) 0 1px, transparent 1px 4px), var(--silk); filter: url(#frayed)}
+.paper::after {inset: 13px -4px 14px; background: radial-gradient(60% 46% at 88% 104%, rgba(150, 100, 40, .15), transparent 70%), radial-gradient(34% 40% at 3% 0, rgba(150, 100, 40, .13), transparent 72%), linear-gradient(90deg, transparent 31%, rgba(70, 45, 20, .035) 33%, transparent 34%, transparent 64%, rgba(70, 45, 20, .035) 66.5%, transparent 68%), linear-gradient(var(--veil), var(--veil)), url(/ink/words/paper.webp) 0 0 / 384px, var(--sheet); background-blend-mode: normal, normal, normal, normal, soft-light; filter: url(#torn) drop-shadow(0 1px 1px rgba(50, 28, 8, .5))}
+.rod.first {rotate: -.45deg} .rod.second {rotate: .55deg}
+.rod {background: repeating-linear-gradient(3deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 13px, rgba(255, 210, 160, .07) 13px 14px, transparent 14px 31px), linear-gradient(90deg, #2a1410, #6e3a22 32%, #8d5432 45%, #4a2316 75%, #1f0d09)}
+.slip .seal {filter: url(#stamped); border-radius: .2em .12em .24em .14em}
+.slip h2 {position: relative}
+.slip h2 + .line {width: min(100%, 13em); height: 16px; margin: -.2em 0 8px -.4em}
+.slip.on .line {animation: draw .9s .55s var(--out, ease) both} @keyframes draw {from {clip-path: inset(-9px 100% -9px 0)} to {clip-path: inset(-9px 0 -9px 0)}}
+.slip.on .seal {animation: press .34s .95s cubic-bezier(.3, 0, .3, 1) both} @keyframes press {from {opacity: 0; scale: 1.7} 60% {opacity: 1; scale: .96} to {opacity: 1; scale: 1}}
+.slip .links a {text-decoration-style: solid; text-decoration-thickness: 1.5px; text-underline-offset: .26em}
+
+/* The last scroll: one long strip that is read sideways and never moves up or down. A drawing runs along its foot. */
+.ink-words .slip.end .close {top: -46px; right: 10px; background: none; color: var(--text); padding: 0 8px; font: italic 400 18px/1 var(--read); text-decoration: underline; text-underline-offset: .28em}
+.ink-words .end .roll {display: block; padding: 0; max-height: none; overflow: auto hidden; scrollbar-width: none; cursor: grab; touch-action: pan-x; overscroll-behavior: contain} .end .roll::-webkit-scrollbar {display: none} .end .roll.held {cursor: grabbing; user-select: none}
+.ink-words .end .roll {--l: 0px; --r: 46px; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent)}
+.end .rod {background-position: 0 var(--turn, 0px), 0 0}
+.last-scroll {position: relative; isolation: isolate; display: flex; align-items: flex-start; width: max-content; padding: 26px 46px 104px 34px; font-size: 17px; line-height: 1.44; color: var(--text)}
+.last-scroll > * {flex: none}
+.last-scroll h3 {font: italic 400 17px/1.3 var(--read); color: var(--soft)}
+.last-scroll a {-webkit-user-drag: none}
+.last-scroll .who {display: flex; gap: 20px; align-items: flex-start; width: 470px}
+.last-scroll .who .zh {flex: none; font-size: 41px; rotate: -.8deg; margin-top: 2px}
+.last-scroll .who > div {position: relative; flex: 1; min-width: 0}
+.last-scroll h2 {font: 400 76px/1 var(--serif); letter-spacing: -.025em; white-space: nowrap; margin: .06em 0 .02em -.04em}
+.last-scroll .lede {font-size: 20px; line-height: 1.38; width: 300px}
+.last-scroll .who .seal {position: absolute; right: 14px; bottom: -8px; font-size: 36px; rotate: 6.5deg}
+.last-scroll .from {position: relative; width: 304px; margin: 34px 0 0 62px; padding: 20px 20px 17px 24px; rotate: 1.7deg; line-height: 1.42}
+.last-scroll .from::before {content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, rgba(160, 110, 50, .14), transparent 50%), #fffaf0; filter: url(#torn) drop-shadow(1px 3px 3px rgba(60, 34, 10, .26))}
+.last-scroll .from p + p {margin-top: .6em}
+.last-scroll .pressed {position: absolute; width: 96px; height: auto; left: -58px; top: -42px; rotate: -24deg; filter: drop-shadow(1px 3px 2px rgba(60, 20, 8, .3)); transition: rotate .7s var(--out), translate .7s var(--out)}
+.last-scroll .from:hover .pressed {rotate: -13deg; translate: 2px -4px}
+.last-scroll .geese {position: absolute; width: 84px; right: 26px; top: -50px; rotate: -3deg}
+.last-scroll .quoted {position: relative; width: 372px; margin: 20px 0 0 92px; rotate: -.9deg}
+.last-scroll .quoted blockquote {margin: 0} .last-scroll .quoted blockquote p {font: 400 32px/1.2 var(--serif); letter-spacing: -.012em; text-wrap: balance}
+.last-scroll .quoted .rule {position: absolute; left: -24px; top: 4px; width: 9px; height: calc(100% - 8px); fill: var(--red)}
+.last-scroll .quoted a {display: inline-block; margin-top: 10px; font-style: italic}
+.last-scroll .days {width: 292px; margin: 12px 0 0 82px} .last-scroll .days > div + div {margin: 15px 0 0 22px} .last-scroll .days li b {white-space: nowrap}
+.last-scroll .find {width: 210px; margin: 28px 0 0 70px}
+.last-scroll .find .links {margin-top: 0}
+.last-scroll .find .links a {font: 400 29px/1.2 var(--serif); padding: 5px 0; text-decoration: none; position: relative; display: inline-block}
+.last-scroll .find .links li:nth-child(2) {margin-left: 34px} .last-scroll .find .links li:nth-child(3) {margin-left: 10px}
+.last-scroll .find .links .line {position: absolute; left: -3px; bottom: -3px; width: calc(100% + 9px); height: 11px; transition: translate .25s}
+.last-scroll .find .links a:hover .line {fill: var(--red); translate: 3px 0}
+.last-scroll .made {width: 236px; margin: 14px 0 0 44px} .last-scroll .made p + p {margin-top: 16px; font-size: 14px; line-height: 1.42; color: var(--soft)}
+.last-scroll .drops {position: absolute; width: 84px; left: 452px; top: 4px; opacity: .8}
+.last-scroll .cup {position: absolute; z-index: -1; width: 128px; height: 122px; left: 1190px; bottom: 74px; border-radius: 50%; border: 5px solid rgba(140, 86, 30, .17); border-right-color: rgba(140, 86, 30, .05); border-top-width: 3px; box-shadow: inset 0 0 0 1.5px rgba(140, 86, 30, .13); filter: url(#frayed); rotate: 30deg}
+.last-scroll .foot {position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 104px; pointer-events: none}
+.last-scroll .foot .shore {position: absolute; left: 0; bottom: 6px; width: 100%; height: 18px; opacity: .8}
+.last-scroll .foot .sketch {position: absolute; bottom: 13px; width: 104px; opacity: .84}
+
+/* Project scrolls: the same hand */
+.slip:not(.end) .col.head {position: relative; border: 0} .slip:not(.end) .col.head > .rule {position: absolute; right: -4px; top: 22px; width: 10px; height: calc(100% - 44px); opacity: .55}
+.slip:not(.end) .col.head .zh {rotate: -.9deg}
+.slip:not(.end) .col.head .sketch {width: clamp(104px, 9vw, 136px); margin: 16px 0 0 4px; rotate: -3deg}
+.slip:not(.end) .col:nth-child(even):not(.head) {padding-top: 34px} .slip:not(.end) .col:nth-child(4n + 3) {padding-top: 22px}
+.slip .album {rotate: -1.3deg; margin: 6px 2px 0} .slip .album .leaf {border-width: 7px 7px 9px; border-radius: 1px; outline: 0; box-shadow: 1px 3px 7px rgba(50, 28, 8, .34)}
+.slip .album figcaption {margin: 9px 0 0 6px}
+.slip .why {position: relative; rotate: .8deg; padding: 14px 16px 15px; margin: 2px 0 6px} .slip .why::before {content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, rgba(160, 110, 50, .14), transparent 50%), #fffaf0; filter: url(#torn) drop-shadow(1px 2px 3px rgba(60, 34, 10, .24))}
+.slip .why, .last-scroll .from {color: #1d1a18} .slip .why h3 {color: #55493c; margin-bottom: .16em}
+
+@media (min-width: 760px) {.slip.end {width: clamp(600px, 62vw, 1100px)}}
+@media (min-width: 760px) and (max-height: 700px) {
+  .slip.end {bottom: 84px} .last-scroll {padding: 18px 40px 74px 28px; font-size: 16px; line-height: 1.38} .last-scroll h2 {font-size: 66px} .last-scroll .who .zh {font-size: 37px} .last-scroll .lede {font-size: 18.5px} .last-scroll .quoted blockquote p {font-size: 28px} .last-scroll .foot {height: 76px} .last-scroll .foot .sketch {width: 78px}
+}
+@media (max-width: 759px) {
+  .ink-words .paper {padding: 9px 0} .paper::after {inset: 9px 0}
+  /* the last scroll keeps its rods left and right on a phone too: it is pulled sideways */
+  .slip.end .rod {width: 13px; height: auto; top: -7px; bottom: -7px; left: -5px; right: auto; background: linear-gradient(90deg, #2a1410, #6e3a22 32%, #8d5432 45%, #4a2316 75%, #1f0d09)} .slip.end .second, .slip.end.on .second {left: calc(100% - 8px); top: -7px; bottom: -7px}
+  .last-scroll {padding: 18px 34px 66px 24px; font-size: 16px; line-height: 1.38}
+  .last-scroll .who {width: 316px; gap: 14px} .last-scroll .who .zh {font-size: 32px} .last-scroll h2 {font-size: 54px} .last-scroll .lede {font-size: 17.5px; width: 236px} .last-scroll .who .seal {font-size: 28px; right: -8px; bottom: -20px}
+  .last-scroll .from {width: 268px; margin: 30px 0 0 56px; padding: 15px 16px 13px 20px} .last-scroll .pressed {width: 78px; left: -44px; top: -34px} .last-scroll .quoted {width: 290px; margin: 16px 0 0 58px} .last-scroll .quoted blockquote p {font-size: 26px}
+  .last-scroll .days {margin: 6px 0 0 46px; width: 268px} .last-scroll .find {margin: 14px 0 0 38px; width: 190px} .last-scroll .find .links a {padding: 7px 0} .last-scroll .made {margin-left: 30px}
+  .last-scroll .foot {height: 64px} .last-scroll .foot .sketch {width: 64px} .last-scroll .drops {left: 300px} .last-scroll .cup {bottom: 44px}
+  .ink-words .slip.end .close {top: -46px; right: 6px; min-height: 44px}
+  .slip:not(.end) .col:not(.head):nth-child(n) {padding-top: 0} .slip:not(.end) .col.head > .rule {display: none} .slip:not(.end) .col.head .sketch {width: 104px}
+  .slip .album {margin: 12px 4px}
+}
+@media (prefers-reduced-motion: reduce) {.slip .line, .slip .seal {animation: none !important} .last-scroll .pressed, .last-scroll .find .links .line {transition: none}}

@@ -1,0 +1,21 @@
+// One day in San Francisco. Colours are named after what a painter would grind.
+import * as THREE from 'three';
+const c = h => new THREE.Color(h);
+export const HOURS = {
+  dawn:  {light: '#5a5f86', paper: '#20264a', ink: '#c9a36a', low: '#2b3158', mid: '#26345c', high: '#1c2850', shade: '#12162f', red: '#b8432f', redDark: '#5a1c22', water: '#1a2145', lamp: '#ffc56b', sky: '#e39a72', skyTop: '#161a38', fog: '#4a4a6e', sun: '#ff7a4d', line: .7, wash: .8, shadeAmt: .5, lamps: .8, flip: 1, fogAmt: .8, grain: .5, dust: .5, clouds: 0.35},
+  fog:   {light: '#ffffff', paper: '#f3ece0', ink: '#1b1a1c', low: '#dbb973', mid: '#6f9f7c', high: '#5d8fb2', shade: '#4b5a63', red: '#cf3f27', redDark: '#7d1d17', water: '#dfe1da', lamp: '#ffd38a', sky: '#f6efe3', skyTop: '#efe6d8', fog: '#f8f3e9', sun: '#e8775c', line: .92, wash: .82, shadeAmt: .32, lamps: 0, flip: 0, fogAmt: 1, grain: 1, dust: 0, clouds: 0},
+  noon:  {light: '#fffaf0', paper: '#efe3c8', ink: '#17181c', low: '#d8b878', mid: '#4f9a78', high: '#2f6f9e', shade: '#2c4a63', red: '#d23a22', redDark: '#7a1a14', water: '#a9c7c4', lamp: '#ffd38a', sky: '#f0e6cf', skyTop: '#dfe3d6', fog: '#f7efdc', sun: '#e4532f', line: .95, wash: .85, shadeAmt: .42, lamps: 0, flip: 0, fogAmt: .35, grain: 1, dust: 0, clouds: 0.4},
+  gold:  {light: '#ffe3a6', paper: '#dca048', ink: '#2a160c', low: '#c98f3c', mid: '#3f9071', high: '#1c6ca3', shade: '#46503f', red: '#c02a16', redDark: '#5f120d', water: '#cf9440', lamp: '#fff0b0', sky: '#efb552', skyTop: '#bd7f33', fog: '#eec377', sun: '#e23a1a', line: .95, wash: .9, shadeAmt: .5, lamps: .15, flip: 0, fogAmt: .6, grain: 1, dust: .25, clouds: 1},
+  smoke: {light: '#ff8a3c', paper: '#e8560f', ink: '#1a0805', low: '#d64a0c', mid: '#b83a0a', high: '#a03008', shade: '#4a1206', red: '#5a1206', redDark: '#240804', water: '#d8500e', lamp: '#ffd27a', sky: '#f2620f', skyTop: '#6e0f04', fog: '#f06a16', sun: '#ff8a3a', line: 1, wash: .8, shadeAmt: .55, lamps: .6, flip: 0, fogAmt: .7, grain: 1, dust: 0, clouds: 0},
+  night: {light: '#3a4270', paper: '#0e1330', ink: '#d6a24a', low: '#121838', mid: '#101a3c', high: '#0c1636', shade: '#070a1d', red: '#a83a28', redDark: '#4d1a1c', water: '#0b1029', lamp: '#ffcf70', sky: '#131a40', skyTop: '#0a0e26', fog: '#2a2c4c', sun: '#f2c25a', line: .8, wash: .9, shadeAmt: .6, lamps: 1, flip: 1, fogAmt: .5, grain: .7, dust: 1, clouds: 0.12},
+};
+export const uniforms = {uTime: {value: 0}, uSunDir: {value: new THREE.Vector3(.5, .5, .2)}, uHeight: {value: null}, uLines: {value: null}, uMap: {value: new THREE.Vector4()}, uPaper: {value: c('#fff')}, uInk: {value: c('#000')}, uLow: {value: c('#fff')}, uMid: {value: c('#fff')}, uHigh: {value: c('#fff')}, uShade: {value: c('#000')}, uRed: {value: c('#f00')}, uRedDark: {value: c('#600')}, uWater: {value: c('#fff')}, uLamp: {value: c('#fff')}, uSky: {value: c('#fff')}, uSkyTop: {value: c('#fff')}, uFog: {value: c('#fff')}, uSun: {value: c('#f00')}, uLight: {value: c('#fff')}, uLine: {value: 1}, uWash: {value: 1}, uShadeAmt: {value: 1}, uLamps: {value: 0}, uFlip: {value: 0}, uFogAmt: {value: 1}, uGrain: {value: 1}, uDust: {value: 0}, uClouds: {value: 0},
+  tPen: {value: null}, tNoise: {value: null}, tDepth: {value: null}, uView: {value: new THREE.Vector4(1440, 900, 1, .0006)}, uSunAt: {value: new THREE.Vector4(.2, .84, .055, 1)}, uReveal: {value: new THREE.Vector4(1, 0, 0, 0)}, uBlank: {value: 0}, uNearFar: {value: new THREE.Vector2(.05, 900)}};
+const COLORS = {uPaper: 'paper', uInk: 'ink', uLow: 'low', uMid: 'mid', uHigh: 'high', uShade: 'shade', uRed: 'red', uRedDark: 'redDark', uWater: 'water', uLamp: 'lamp', uSky: 'sky', uSkyTop: 'skyTop', uFog: 'fog', uSun: 'sun', uLight: 'light'}, NUMBERS = {uLine: 'line', uWash: 'wash', uShadeAmt: 'shadeAmt', uLamps: 'lamps', uFlip: 'flip', uFogAmt: 'fogAmt', uGrain: 'grain', uDust: 'dust', uClouds: 'clouds'};
+const ground_ = {}; for (const [h, p] of Object.entries(HOURS)) { ground_[h] = {}; for (const k of Object.values(COLORS)) ground_[h][k] = c(p[k]); for (const k of Object.values(NUMBERS)) ground_[h][k] = p[k] ?? 0; }
+const CU = Object.entries(COLORS), NU = Object.entries(NUMBERS);
+export function setPalette(a, b = a, t = 0){
+  a = ground_[a]; b = ground_[b];
+  for (const [u, k] of CU) uniforms[u].value.copy(a[k]).lerp(b[k], t);
+  for (const [u, k] of NU) uniforms[u].value = a[k] + (b[k] - a[k]) * t;
+}

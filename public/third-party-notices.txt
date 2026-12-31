@@ -1,3 +1,84 @@
+Third-party notices for www.mariolin.com
+Checked on December 30, 2026.
+
+
+1. MAP AND CITY DATA
+
+Buildings and street trees
+City and County of San Francisco, DataSF. Datasets "Building Footprints" (ynuv-fyni) and "San Francisco Street Tree Inventory" (tkzw-k3nq).
+https://data.sf.gov/
+Open Data Commons Public Domain Dedication and License: https://opendatacommons.org/licenses/pddl/1-0/
+Files: /ink/boxes.f32.gz, /sf/trees.bin.gz and their packed copies /ink/boxes.pack.gz, /ink/trees.pack.gz. Each building is simplified to one turned box; trees keep place, height above the sea and size.
+
+Streets, parks and woods
+(c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+Open Database License 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Files: /ink/streets.i16.gz, /ink/woods.i16.gz and their packed copies /ink/streets.pack.gz, /ink/woods.pack.gz. They are databases derived from OpenStreetMap and are offered under the same Open Database License. Streets are simplified and cut into short pieces; trees are scattered at random inside the mapped woods and parks. Slopes outside them have invented bushes.
+
+Hills
+Terrain Tiles (Terrarium), Mapzen, hosted by Amazon Web Services. https://registry.opendata.aws/terrain-tiles/
+United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+Attribution list: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Files: /sf/height.i16.gz, /ink/height.i16.gz, /ink/lines.rgba.gz and their packed copies /ink/height.pack.gz, /ink/lines.pack.gz (joined, made coarser, and turned into lines for the drawing).
+
+
+2. PICTURES AND LETTERS
+
+Maple leaf
+"LeafSet 027", ambientCG. https://ambientcg.com/view?id=LeafSet027
+Creative Commons CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Files: /ink/leaf.webp, /ink/leaf-n.webp, /ink/leaf-data.webp.
+
+Name on the painting
+EB Garamond. Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12).
+SIL Open Font License 1.1: https://openfontlicense.org/
+File: /ink/leaf-name.webp, a picture of the drawn letters. The font itself is not included.
+
+Shrimp
+Cut from a painting by Qi Baishi (1864-1957). The picture was supplied by Mario Lin.
+File: /images/qi-baishi-shrimp.webp.
+
+Cormorant Garamond is loaded from Google Fonts and is not stored here. SIL Open Font License 1.1.
+Inter (/fonts/inter-variable.woff2) is used by the resume page. SIL Open Font License 1.1, full text: /fonts/Inter-LICENSE.txt.
+
+
+3. SOFTWARE
+
+three.js. Copyright (c) 2010-2025 three.js authors. MIT License, text below. https://threejs.org/
+meshoptimizer decoder. Copyright (C) 2016-2024, by Arseny Kapoulkine. MIT License, text below. https://github.com/zeux/meshoptimizer
+GSAP 3.15.1. Copyright 2008-2026, GreenSock. All rights reserved. Subject to the terms at https://gsap.com/standard-license
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+4. MADE FOR THIS SITE
+
+The bridges and landmarks (/sf/landmarks.glb), the cable car (/ink/a-cablecar.glb), their packed copies (.glb.gz), the paper and fog textures (/ink/words/paper.webp, /ink/words/mist.webp), the painting itself, its scenes and every sound are made in code. The HOUND rover comes from the team's own CAD, and Auquara from the competition model. The project pictures are the projects' own.
+
+
+5. FILES KEPT FROM THE EARLIER SITE
+
+These notices belong to files that the front page no longer uses.
+
+ThreeUI
 MIT License
 
 Copyright (c) 2026 Meng To
@@ -19,7 +100,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
 
 Pegasus brain implementation and fsaverage5.glb
 Source: https://github.com/rishith-c/pegasus/tree/52ba71e3b4bb53063eff035a6e2223388889ca1c

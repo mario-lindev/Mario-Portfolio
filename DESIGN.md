@@ -1,18 +1,63 @@
 ---
 name: Mario Lin Portfolio
 colors:
-  paper: '#fafaf8'
-  ink: '#161615'
-  secondary: '#62625e'
+  paper: '#f3ece0'
+  ink: '#1b1a1c'
+  red: '#cf3f27'
 typography:
   heading:
-    fontFamily: 'Cormorant Garamond, Iowan Old Style, Georgia, serif'
-    fontWeight: 500
+    fontFamily: 'Didot, Bodoni 72, Playfair Display, Baskerville, Georgia, serif'
+    fontWeight: 400
   body:
-    fontFamily: 'Inter, Helvetica Neue, sans-serif'
+    fontFamily: 'Hoefler Text, Iowan Old Style, Palatino, Georgia, serif'
+  chinese:
+    fontFamily: 'Kaiti SC, STKaiti, KaiTi, Songti SC, STSong, Noto Serif SC, serif'
 ---
 
-# Design: Mario's designs in ink (December 28, 2026)
+# Design: Nine Views of San Francisco (December 30, 2026)
+
+The whole site is one living Chinese ink painting of San Francisco. Nine projects stand at nine real places, and the visitor moves the sun through one day. Mario asked for it that evening and allowed starting from scratch; everything below this section describes earlier sites and is history. Not yet published.
+
+## Rules
+- One painting, no page to scroll. The sun travels by drag, wheel, arrow keys, swipe or a click; the line of nine names does the same. Only the paper slip with a project's text scrolls.
+- One red thread: maple leaf (Kitchener), veins, Golden Gate, seal 林. Red is kept for it and for the sun.
+- No cards, badges or filled buttons. Words are inscriptions on empty paper; longer text unrolls on a slip.
+- No peacock (Mario, December 30, 2026).
+- Every sentence is checked. Facts about Mario and the projects come from `src/projects.js`, `src/profile.js` and `PRODUCT.md`; facts about the city need a source (list below). Scenes keep their labels: "a simulation", "a concept", "simulated traffic", "invented examples", "synthetic data".
+
+## The day
+| Hour | Place | Project | Title |
+| --- | --- | --- | --- |
+| 5:12 AM | Lotta’s Fountain | HOUND | 晓墟寻人 |
+| 7:40 AM | Wave Organ | SignalGuard | 雾岸听潮 |
+| 9:30 AM | Washington at Mason | Capstan-Biped | 长索牵车 |
+| 11:00 AM | Hyde Street turntable | Switchyard | 转盘易轨 |
+| noon | Giant Camera | Proven | 镜中观海 |
+| 3:30 PM | Treasure Island | Auquara | 岛上新城 |
+| 10:00 AM, September 9, 2020 | Twin Peaks | Ember | 九月赤天 |
+| 5:50 PM | Golden Gate | Weave | 金门织索 |
+| night | a lit window (invented) | Bob | 夜窗灯火 |
+
+## Where things are
+- `src/main.js` starts the painting, or a plain page with the same words where WebGL2 is missing. `src/ink/main.js` joins the parts.
+- `engine.js`, `paint.js`, `palette.js`, `terrain.js`, `boxes.js`, `water.js`, `trees.js`, `threads.js`: the painted city. `palette.js` holds six hours (dawn, fog, noon, gold, smoke, night); every colour, also of the words, comes from it.
+- `places.js`: cameras, hours and stages, with a second view of each place for upright phones. `journey.js`: the sun and the travelling.
+- `opening.js`: leaf, bridge, city, name. It can be skipped; `?still` leaves it out.
+- `scenes-a.js` (places 1 to 5) and `scenes-b.js` (6 to 9): what can be touched. `art.js`: piano bridge, lighthouse, geese, shrimp, Chinatown, ball, seal. `sound.js`: all sound is computed, and the air of the city is silent until it is turned on.
+- `text.js`: all words that are not in `projects.js` or `profile.js`, and the credits. `words.js` sets them. The Chinese titles are also in `places.js`; change both.
+- Shared from before: `src/shrimp.js`, `src/bipedModel.js`, `src/sf/geo.js`, `src/sf/landmarks.js`.
+- Licences and origins of all data: `public/third-party-notices.txt`. The files made from OpenStreetMap carry the Open Database License, and its credit must stay on the page.
+
+## Sources for the sentences about the city (read December 30, 2026)
+- 1906, 5:12, people looking for each other at the fountain: Wikipedia and Atlas Obscura, "Lotta's Fountain".
+- Wave Organ: Exploratorium and Wikipedia.
+- Powerhouse at Washington and Mason, Powell cars driven from one end, turntable at Hyde and Beach: cablecarmuseum.org, sfmta.com, streetcar.org.
+- Giant Camera, mirror, lens and round table: Wikipedia, "Camera Obscura (San Francisco)". The text does not say that it is open today: it was damaged in a storm in 2023.
+- Treasure Island, built 1936 to 1937, fair 1939 to 1940: California Office of Historic Preservation, Treasure Island Museum.
+- September 9, 2020, street lights on into midday: CBS San Francisco, CNBC, Wikipedia "Orange Skies Day".
+- 27,572 wires in 61 strands in each main cable: goldengate.org.
+
+# Earlier front page: Mario's designs in ink (December 28, 2026)
 
 A full-screen island world after rishithc.com was tried and rejected: it copied that site's flow and removed what was Mario's own. The black-on-white page below is the base again. Do not replace it wholesale; add to it.
 

@@ -1,0 +1,254 @@
+/* Inscriptions, slips and colophons over the painting. Colours come from the hour: --text, --soft, --mist (empty paper), --sheet, --line, --silk, --red. */
+.ink-words, .ink-plain, .ink-large {
+  --serif: Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', 'Big Caslon', Baskerville, Georgia, serif;
+  --read: 'Hoefler Text', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --brush: 'Kaiti SC', STKaiti, KaiTi, 'Songti SC', STSong, 'Noto Serif CJK SC', 'Noto Serif SC', SimSun, serif;
+  --out: cubic-bezier(.2, .75, .2, 1); --text: #17161a; --soft: #444; --mist: #f8f3e9; --sheet: #f7efe0; --line: #1b1a1c; --silk: #d9c9a0; --red: #7d1d17; --seal: #b0341c; --sky: var(--mist); --veil: transparent;
+  color: var(--text); font: 400 18px/1.5 var(--read); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums;
+}
+:where(.ink-words, .ink-plain, .ink-large) * {box-sizing: border-box; margin: 0}
+:where(.ink-words, .ink-plain) :where(ul, ol) {list-style: none; padding: 0}
+:where(.ink-words, .ink-plain) :where(a) {color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em}
+:where(.ink-words, .ink-plain, .ink-large) :where(button) {font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer}
+.ink-words :focus-visible, .ink-plain :focus-visible, .ink-large :focus-visible {outline: 2px solid var(--text); outline-offset: 3px; box-shadow: 0 0 0 3px var(--mist)}
+.ink-words [tabindex='-1']:focus-visible {outline: 0; box-shadow: none}
+.ink-words {position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2}
+.ink-words > * {opacity: 0; transition: opacity .45s ease}
+.ink-words > .on {opacity: 1}
+.ink-words .on :is(a, button), .ink-words .slip.on {pointer-events: auto}
+.ink-words .said {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+
+/* Chinese titles stand upright, beside the English */
+.zh {writing-mode: vertical-rl; font: 400 1em/1 var(--brush); letter-spacing: .1em; white-space: nowrap; margin: 0}
+.seal {display: inline-grid; place-items: center; writing-mode: horizontal-tb; width: 1.5em; height: 1.5em; border-radius: .16em; background: var(--seal); color: #fff3e2; font: 400 1em/1 var(--brush); letter-spacing: 0}
+
+/* A bank of fog, which is paper left empty, holds the words */
+.mist {position: absolute; inset: -120px -230px -110px -17vw; z-index: -1; background: var(--mist); -webkit-mask: url(/ink/words/mist.webp) 0 0 / 100% 100% no-repeat; mask: url(/ink/words/mist.webp) 0 0 / 100% 100% no-repeat; transition: background-color .6s}
+
+.top {position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(20px, 3.4vw, 54px)}
+.top ul {display: flex; gap: 8px}
+.top::before {content: ''; position: absolute; z-index: -1; inset: 0 0 -44px; background: var(--sky); -webkit-mask: linear-gradient(90deg, #000 9%, rgba(0,0,0,.3) 34%, rgba(0,0,0,.3) 52%, #000 76%), linear-gradient(#000 38%, rgba(0,0,0,.55) 66%, transparent); mask: linear-gradient(90deg, #000 9%, rgba(0,0,0,.3) 34%, rgba(0,0,0,.3) 52%, #000 76%), linear-gradient(#000 38%, rgba(0,0,0,.55) 66%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; transition: background-color .6s}
+.top :is(a, button) {display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 17px; white-space: nowrap; text-decoration: none}
+.top :is(a, button):hover, .top [aria-current] {text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em}
+.top .me {margin-left: -10px; font: 400 23px/1 var(--serif); gap: .5em; transition: opacity .4s}
+.top .seal {font-size: 14px}
+.top .sound span {min-width: 1.5em; margin-left: .3em; text-align: left; font-style: italic}
+[data-view='cover'] .me, [data-view='opening'] .me {opacity: 0; pointer-events: none; visibility: hidden; position: absolute}
+.top ul {margin-left: auto}
+
+/* The inscription at a place, and the title on the cover */
+.cover, .view {position: absolute; isolation: isolate; left: clamp(20px, 5vw, 84px); bottom: 118px; display: flex; gap: clamp(18px, 2.2vw, 34px); align-items: flex-end; max-width: min(760px, 58vw)}
+.cover .zh, .view .zh {flex: none; font-size: clamp(30px, 3.1vw, 46px); padding-bottom: .1em}
+.cover .zh {display: flex; align-items: center; gap: .34em}
+.zh .seal {font-size: .5em}
+.cover h1 {font: 400 clamp(84px, 11.6vw, 184px)/.86 var(--serif); letter-spacing: -.035em; margin-left: -.045em; white-space: nowrap}
+.cover .lede {font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; max-width: 27em; margin-top: 1.05em; text-wrap: balance}
+.view h2 {font: 400 clamp(58px, 7.4vw, 118px)/.95 var(--serif); letter-spacing: -.025em; margin: .06em 0 0 -.04em; white-space: nowrap}
+.view.long h2 {font-size: clamp(50px, 6vw, 96px)}
+.view .lede {font-size: clamp(18px, 1.5vw, 22px); line-height: 1.38; max-width: 25em; margin-top: .75em; text-wrap: pretty}
+.when {font-style: italic; font-size: 18px; color: var(--soft)}
+.view.on .zh span, .cover.on .zh span {animation: write 1.5s .15s var(--out) both}
+.view.on h2, .cover.on h1 {animation: rise 1s var(--out) both}
+@keyframes write {from {clip-path: inset(0 -10% 100% -10%)} to {clip-path: inset(0 -10% -10% -10%)}}
+@keyframes rise {from {opacity: 0; transform: translateY(.12em)}}
+.acts {display: flex; align-items: center; gap: 8px; margin-top: 18px}
+.ink-words .more {min-height: 46px; padding: 0 22px 1px; background: var(--text); color: var(--mist); font-size: 18px; transition: background-color .2s, color .2s}
+.more:hover {background: var(--mist); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text)}
+.turn {display: grid; place-items: center; width: 46px; height: 46px; font: 400 23px/1 var(--read); text-decoration: none}
+.turn:hover {box-shadow: inset 0 -1.5px var(--text)}
+.hint {position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; font: italic 400 20px/1 var(--read); padding: 9px 14px 9px 4px; white-space: nowrap}
+.hint::before {content: ''; position: absolute; inset: -8px -16px; z-index: -1; background: var(--mist); -webkit-mask: url(/ink/words/mist.webp) 0 0 / 100% 100%; mask: url(/ink/words/mist.webp) 0 0 / 100% 100%}
+.hint svg {animation: point 2.6s ease-in-out infinite}
+@keyframes point {50% {transform: translateX(7px)}}
+
+/* The line of the day: nine places, one small sun */
+.day {position: absolute; left: clamp(12px, 3.4vw, 54px); right: clamp(12px, 3.4vw, 54px); bottom: 0; padding: 0 0 12px}
+.day::before {content: ''; position: absolute; z-index: -1; inset: -34px -6vw 0; background: var(--mist); -webkit-mask: linear-gradient(transparent, #000 42%); mask: linear-gradient(transparent, #000 42%); transition: background-color .6s}
+.day ol {display: grid; grid-template-columns: repeat(9, 1fr); border-top: 1px solid var(--line)}
+.day a {display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding-top: 5px; text-decoration: none; text-align: center}
+.day b {font: 400 18px/1.2 var(--read)}
+.day small {font: italic 400 14px/1.2 var(--read); color: var(--soft)}
+.day a:hover b, .day [aria-current] b {text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em}
+.sun {position: absolute; left: -7px; top: -6.5px; width: 14px; height: 14px; border-radius: 50%; background: #d23a22; box-shadow: 0 0 0 3px var(--mist); will-change: transform}
+[data-dark='yes'] {--veil: color-mix(in srgb, var(--sheet) 66%, transparent)}
+[data-dark='yes'] .sun {background: #f2c25a}
+
+/* The paper slip: a handscroll that unrolls from left to right */
+.slip {position: absolute; left: clamp(12px, 2.6vw, 42px); right: clamp(12px, 2.6vw, 42px); bottom: 94px; margin: auto; width: max-content; max-width: min(1500px, 100vw - 2 * clamp(12px, 2.6vw, 42px)); transition: opacity .3s ease .15s}
+.slip.on {transition-delay: 0s}
+.paper {position: relative; clip-path: inset(0 100% 0 0); transition: clip-path .45s ease; background: linear-gradient(var(--veil), var(--veil)), url(/ink/words/paper.webp) 0 0 / 384px, var(--sheet); background-blend-mode: normal, soft-light; border: solid var(--silk); border-width: 12px 0; box-shadow: inset 0 1px var(--line), inset 0 -1px var(--line)}
+.slip.on .paper {clip-path: inset(0 0 0 0); transition: clip-path 1.05s cubic-bezier(.3, .7, .15, 1)}
+.rod {position: absolute; z-index: 1; top: -11px; bottom: -11px; width: 15px; border-radius: 4px; background: linear-gradient(90deg, #2a1410, #6e3a22 32%, #8d5432 45%, #4a2316 75%, #1f0d09)}
+.rod::before, .rod::after {content: ''; position: absolute; left: 2.5px; right: 2.5px; height: 9px; background: linear-gradient(90deg, #17100e, #5a4a3c 40%, #17100e)}
+.rod::before {top: -8px; border-radius: 3px 3px 0 0} .rod::after {bottom: -8px; border-radius: 0 0 3px 3px}
+.rod.first {left: -8px} .rod.second {left: 100%; margin-left: -7px}
+.slip .second {left: 0; transition: left .45s ease}
+.slip.on .second {left: 100%; transition: left 1.05s cubic-bezier(.3, .7, .15, 1)}
+.roll {display: flex; align-items: stretch; max-height: min(62vh, 580px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--soft) transparent; padding: 0 8px}
+.roll:focus-visible {outline-offset: -6px; box-shadow: none}
+.col {--w: 1; flex: var(--w) 1 calc(clamp(214px, 17vw, 290px) * var(--w)); min-width: calc(clamp(200px, 15.6vw, 236px) * var(--w)); max-width: calc(350px * var(--w)); padding: 26px 18px 28px; font-size: 17px; line-height: 1.47}
+.col > * + * {margin-top: .72em}
+.col p {text-wrap: pretty; hanging-punctuation: first}
+.col.head {flex: 1.3 1 clamp(270px, 23vw, 370px); min-width: clamp(250px, 21.4vw, 320px); max-width: 420px; display: flex; gap: 20px; border-right: 1px solid color-mix(in srgb, var(--line) 35%, transparent); padding-right: 26px; margin-right: 6px}
+.col.head > * {margin: 0}
+.head .zh {font-size: 38px; flex: none}
+.col h2 {font: 400 clamp(40px, 3.7vw, 58px)/1 var(--serif); letter-spacing: -.02em; margin: .1em 0 .26em -.03em}
+.col .lede {font-size: 20px; line-height: 1.36}
+.meaning {font-style: italic; color: var(--soft); font-size: 17px; line-height: 1.3}
+.head .seal {margin-top: 18px; font-size: 24px}
+.col h3, .ink-plain h3 {font: italic 400 17px/1.3 var(--read); color: var(--soft)}
+.col h3 + * {margin-top: .16em}
+.col * + h3 {margin-top: 1.15em}
+.col .note {color: var(--soft)}
+.col a:hover, .ink-plain a:hover {text-decoration-thickness: 2px}
+.links {margin-top: 12px}
+.links a {display: inline-block; padding: 5px 0; font-size: 18px; line-height: 1.3}
+.links small {font-size: .85em}
+.credits {font-size: 15px; line-height: 1.4}
+.credits li + li {margin-top: .35em}
+.quote blockquote p {font: 400 25px/1.24 var(--serif); letter-spacing: -.005em}
+.leaf {display: block; width: 100%; aspect-ratio: 16 / 9.4; overflow: hidden; background: #fbf8f1; cursor: zoom-in; border: 5px solid #fbf8f1; outline: 1px solid var(--line)}
+.leaf img {display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: scale .6s var(--out)}
+.leaf.whole img {object-fit: contain; padding: 6px}
+.leaf:hover img {scale: 1.03}
+.album figcaption {font-size: 15px; font-style: italic; color: var(--soft); margin-top: 6px}
+.leaves {display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px}
+.leaves button {height: 46px; min-width: 0; overflow: hidden; outline: 1px solid var(--line)}
+.leaves img {width: 100%; height: 100%; object-fit: cover; display: block}
+.leaves [aria-pressed='true'] {outline: 2.5px solid var(--text)}
+.ink-words .close {position: absolute; right: 16px; top: -46px; min-height: 44px; padding: 0 18px; font-size: 17px; background: var(--text); color: var(--mist)}
+.ink-large {border: 0; padding: 0; background: none; max-width: none; max-height: none; margin: auto; color: #fff4df}
+.ink-large::backdrop {background: rgb(14 14 20 / .88)}
+.ink-large img {display: block; max-width: 92vw; max-height: 84vh; background: #fbf8f1}
+.ink-large button {display: block; min-height: 46px; margin: 10px auto 0; padding: 0 22px; background: #fbf4e2; color: #17161a}
+
+/* The colophon stands on the left; the right of the picture stays free for the seal */
+@media (min-width: 760px) {
+  .slip.end {right: auto; width: clamp(570px, 57vw, 880px)}
+  .end .roll {display: grid; grid-template-columns: 1fr 1.08fr 1.08fr; max-height: calc(100vh - 200px); padding: 0 6px 8px}
+  .end .col {min-width: 0; max-width: none; padding: 6px 16px 14px; font-size: 16.5px}
+  .end .col.head {grid-column: 1 / 3; border: 0; padding: 24px 16px 14px; margin: 0}
+  .end .head + .col {padding-top: 28px}
+  .end .col h2 {font-size: clamp(54px, 5vw, 78px); white-space: nowrap}
+  .end .quote blockquote p {font-size: 22px}
+  .end .credits {font-size: 14px}
+}
+/* The bridge as an instrument */
+.strings {position: absolute; isolation: isolate; left: 50%; bottom: 112px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; font-size: 20px; white-space: nowrap}
+.strings .mist {inset: -46px -90px}
+/* The opening paints the name in the sky; then only screen readers need this one */
+[data-name='painted'] .cover h1 {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+[data-name='painted'] .cover {align-items: center}
+@media (min-width: 760px) {.cover .mist {inset: -110px -200px -215px -17vw}}
+[data-name='painted'] .cover .seal {display: none}
+[data-name='painted'] .cover .lede {margin: 0; font-size: clamp(21px, 1.9vw, 28px); max-width: 22em}
+
+@media (max-width: 1100px) {.day b {font-size: 15px} .day small {font-size: 13px}}
+@media (max-height: 760px) and (min-width: 760px) {.cover, .view {bottom: 104px} .col {padding: 16px 14px 18px; font-size: 15.5px; line-height: 1.42} .col .lede {font-size: 18px} .links a {padding: 3px 0; font-size: 17px} .roll {max-height: 66vh} .slip {bottom: 88px}}
+
+/* Phones: words at the bottom on paper, the painting above */
+@media (max-width: 759px) and (max-aspect-ratio: 13/10) {
+  .ink-words {font-size: 17px}
+  .top {padding: max(6px, env(safe-area-inset-top)) 12px 6px}
+  .cover, .view {left: 0; right: 0; bottom: 0; max-width: none; gap: 14px; padding: 30px 18px max(14px, env(safe-area-inset-bottom)); align-items: flex-start}
+  .mist {inset: -34px 0 0; -webkit-mask: linear-gradient(transparent, #000 58px); mask: linear-gradient(transparent, #000 58px)}
+  .cover .zh, .view .zh {font-size: 27px}
+  .cover h1 {font-size: min(17.6vw, 92px)}
+  .top::before {-webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent)}
+  .top :is(a, button) {padding: 0 7px; font-size: 16px}
+  .top .me {font-size: 21px; margin-left: -4px}
+  .top ul {gap: 2px}
+  .top .play {display: none}
+  [data-view='cover'] .play {display: inline-flex}
+  .strings {left: 0; right: 0; bottom: 0; transform: none; padding: 26px 18px 18px; font-size: 17px; white-space: normal; justify-content: space-between}
+  .strings .mist {inset: -30px 0 0}
+  .slip.end .roll {max-height: 42dvh}
+  .cover .lede {font-size: 17px; margin-top: .7em}
+  .view h2 {font-size: min(13.4vw, 60px)}
+  .view.long h2 {font-size: min(11.8vw, 60px)}
+  .view .lede {font-size: 17px; margin-top: .5em}
+  .when {font-size: 16px; line-height: 1.3}
+  .acts {margin-top: 12px}
+  .hint {top: auto; left: 50px; bottom: 190px; font-size: 18px; padding: 4px 10px} .hint svg, .hint::before {display: none}
+  .cover {padding-bottom: 226px}
+  [data-name='painted'] .cover .lede {font-size: 19px}
+  .day {left: 14px; right: 14px; bottom: max(8px, env(safe-area-inset-bottom)); padding: 0; display: none}
+  .day::before, .day .sun {display: none}
+  [data-view='cover'] .day {display: block}
+  .day ol {grid-template-columns: repeat(3, 1fr)}
+  .day a {min-height: 54px} .day b {font-size: 17px}
+  .slip {left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto}
+  .paper {border-width: 8px 0; clip-path: inset(0 0 100% 0)}
+  .roll {display: block; max-height: 62dvh; padding: 0 2px}
+  .rod {left: -4px; right: -4px; width: auto; height: 13px; background: linear-gradient(#2a1410, #6e3a22 32%, #8d5432 45%, #4a2316 75%, #1f0d09)}
+  .rod::before, .rod::after {display: none}
+  .rod.first {left: -4px; top: -6px; bottom: auto}
+  .slip .second, .slip.on .second {left: -4px; margin: 0; bottom: auto; top: 0; transition: top .8s var(--out)}
+  .slip.on .second {top: calc(100% - 7px)}
+  .col, .col.head {max-width: none; padding: 16px 18px; border: 0; margin: 0; font-size: 17px}
+  .col + .col {padding-top: 0}
+  .col.head {padding-top: 22px}
+  .links a {padding: 10px 0}
+  .leaves button {height: 54px}
+  .ink-words .close {right: 10px; top: -58px}
+}
+@media (max-width: 759px) and (max-height: 700px) and (max-aspect-ratio: 13/10) {.cover .lede {font-size: 16px; line-height: 1.32} .day a {min-height: 48px} .cover {padding-bottom: 204px} .hint {bottom: 166px}}
+
+/* Phones held upright: what a scene says rests on the inscription, on the same paper, and the sun can always be seen and taken */
+@media (max-width: 759px) and (max-aspect-ratio: 13/10) {
+  .ink-ui > :is(.scene-note, .scene-tag) {inset: auto 0 calc(var(--words, 210px) - 24px) !important; z-index: 3; max-width: none !important; padding: 20px 18px 3px !important; transform: none !important; text-align: left !important; font-size: 15.5px !important; line-height: 1.28 !important; text-wrap: balance; border-radius: 0 !important; color: var(--note-ink) !important; background: linear-gradient(transparent, var(--note) 19px) !important}
+  .ink-ui:has(.ink-words:not([data-view='place'])) > :is(.scene-note, .scene-tag), .ink-ui:has(.ink-words[data-slip='open']) > :is(.scene-note, .scene-tag) {visibility: hidden}
+  .jr button {container-type: size}
+  .ink-ui:has(.ink-words[data-view='place']) .jr button::before {content: ''; position: absolute; inset: 0; margin: auto; width: 6.2svh; height: 6.2svh; border-radius: 50%; background: #d8412a}
+  .ink-ui:has(.ink-words[data-dark='yes']) .jr button::before {background: #f2c25a}
+  .ink-ui:has(.ink-words[data-slip='open']) .jr button::before {display: none}
+  @container (min-width: 80px) {.jr button::before {display: none}}
+  .ink-words .slip.end .close {top: 14px; right: 14px; z-index: 2}
+}
+/* Phones lying down: smaller words on the left, the scene on the right */
+@media (max-height: 480px) and (min-aspect-ratio: 13/10) {
+  .top {padding-top: 2px; padding-bottom: 2px}
+  .top :is(a, button) {font-size: 16px}
+  .cover, .view {bottom: 78px; max-width: 45vw; gap: 14px}
+  .cover .mist, .view .mist {inset: -46px -90px -90px -17vw}
+  .cover .zh, .view .zh {font-size: 25px}
+  .view h2, .view.long h2 {font-size: min(6.4vw, 54px)}
+  .when, .view .lede {font-size: 16px; line-height: 1.3} .view .lede {margin-top: .45em}
+  [data-name='painted'] .cover .lede {font-size: 18px}
+  .acts {margin-top: 10px}
+  .day {padding-bottom: 4px} .day a {min-height: 46px; padding-top: 4px} .day b {font-size: 13px; line-height: 1.1} .day small {font-size: 12px}
+  .slip {bottom: 66px} .roll {max-height: calc(100vh - 150px)}
+  .ink-ui > .scene-note {inset: auto 24px 66px auto !important; z-index: 3; max-width: 38vw !important; padding: 5px 10px !important; font-size: 14.5px !important; line-height: 1.25 !important}
+  .ink-ui > .scene-tag {font-size: 14.5px !important; padding: 5px 10px !important}
+  .ink-ui:has(.ink-words:not([data-view='place'])) > .scene-note, .ink-ui:has(.ink-words[data-slip='open']) > :is(.scene-note, .scene-tag) {visibility: hidden}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-words *, .ink-words {animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important}
+  .leaf img {transition: none}
+}
+
+/* The plain page */
+.ink-plain {font-size: 18px; background: var(--mist)}
+.ink-plain > header, .ink-plain section {position: relative; isolation: isolate; overflow: hidden; color: var(--text); background: linear-gradient(var(--veil), var(--veil)), url(/ink/words/paper.webp) 0 0 / 384px, var(--sky); background-blend-mode: normal, soft-light; padding: clamp(150px, 24vw, 330px) clamp(18px, 7vw, 120px) clamp(60px, 7vw, 110px)}
+.ink-plain > header {min-height: 100svh; display: flex; align-items: flex-end}
+.ink-plain .ridges {position: absolute; z-index: -1; left: 0; top: clamp(40px, 6vw, 90px); width: 100%; height: clamp(170px, 27vw, 380px)}
+.ink-plain > header .ridges {top: 20%; height: 46%}
+.ink-plain .disc {position: absolute; z-index: -2; left: var(--x); top: clamp(30px, calc(var(--y) * 1), 150px); width: clamp(54px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%; background: var(--disc)}
+.ink-plain > header .disc {top: 13%; width: clamp(80px, 10vw, 150px)}
+.ink-plain .in {position: relative; display: flex; gap: clamp(16px, 3vw, 44px); max-width: 1180px; margin: 0 auto; width: 100%}
+.ink-plain .in::before {content: ''; position: absolute; z-index: -1; inset: -60px -9vw -80px; background: var(--mist); -webkit-mask: linear-gradient(transparent, #000 60px, #000 calc(100% - 60px), transparent); mask: linear-gradient(transparent, #000 60px, #000 calc(100% - 60px), transparent)}
+.ink-plain .in > .zh {flex: none; font-size: clamp(28px, 3.6vw, 50px)}
+.ink-plain h1 {font: 400 clamp(72px, 13vw, 190px)/.88 var(--serif); letter-spacing: -.035em; margin-left: -.045em}
+.ink-plain h2 {font: 400 clamp(44px, 7.4vw, 104px)/1 var(--serif); letter-spacing: -.025em; margin: .05em 0 0 -.04em; overflow-wrap: anywhere}
+.ink-plain .lede {font-size: clamp(19px, 1.7vw, 23px); line-height: 1.38; max-width: 28em; margin-top: .8em}
+.ink-plain .meaning {margin-top: .7em}
+.ink-plain nav ul {display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 26px}
+.ink-plain nav a {display: inline-flex; align-items: center; min-height: 44px; font-size: 19px}
+.two {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 30px 56px; margin-top: 34px}
+.ink-plain .col {max-width: none; padding: 0; font-size: 18px; flex: 1 1 280px}
+.ink-plain .links a {padding: 10px 0}
+.ink-plain .why {margin-top: 26px} .ink-plain .why:first-child {margin-top: 0}
+.ink-plain .end {flex-wrap: wrap; gap: 40px 48px}
+.ink-plain .end .head {flex-basis: 100%; border: 0}
+.ink-plain .end .head h2 {margin-bottom: .2em}
