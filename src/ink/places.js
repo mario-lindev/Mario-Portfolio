@@ -23,6 +23,6 @@ export const END = {id: 'end', hour: ['fog', 'fog', 0], eye: [-900, -350, 120], 
 export const VIEWS = {
   bridge: {id: 'bridge', hour: ['noon', 'gold', .3], eye: [-430, -60, 150], look: [60, -480, 138], fov: 42, sun: [240, 24], fog: .5, disc: [.2, .8, .05, 1]},
   // Grant Avenue, looking south: lanterns, the moon, and the New Year dragon that comes up the street.
-  chinatown: {id: 'chinatown', hour: ['night', 'night', 0], eye: [6391, -3244, 33], look: [6421, -3443, 38], fov: 42, stage: {x: 6409, z: 3363}, sun: [140, 40], fog: .3, disc: [.46, .82, .048, 1], tall: {look: [6421, -3443, 38], fov: 54, lens: .04}},
+  chinatown: {id: 'chinatown', hour: ['newyear', 'newyear', 0], eye: [6391.5, -3245, 29.4], look: [6421, -3443, 27.5], fov: 50, stage: {x: 6409, z: 3363}, sun: [140, 40], fog: .3, disc: [.46, .82, .048, 1], tall: {look: [6421, -3443, 30], fov: 62, lens: .06}},
   city: {id: 'city', eye: [5200, 300, 260], look: [6700, -3000, 60], fov: 34},
 };

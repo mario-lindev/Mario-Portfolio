@@ -102,16 +102,18 @@ export async function create(E){
     <p class="hint" aria-hidden="true"><svg viewBox="0 0 46 12" width="46" height="12"><path d="M1 7.5C9 4 20 9 44 5.2M36 1.5C39 3.4 42 4.6 45 5.1 42 6.3 39.6 8 37.6 10.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span></span></p>
     <section class="view" aria-labelledby="ink-name" inert><div class="mist" aria-hidden="true"></div><p class="zh" ${zh}></p><div><p class="when"></p><h2 id="ink-name" tabindex="-1"></h2><p class="lede"></p><div class="acts"><button type="button" class="more" aria-expanded="false">${words.more}</button><a class="turn before" href="#"><span aria-hidden="true">←</span></a><a class="turn after" href="#"><span aria-hidden="true">→</span></a></div></div></section>
     <section class="strings" inert><div class="mist" aria-hidden="true"></div><p></p><button type="button" class="more back">${words.back}</button></section>
-    <section class="slip" aria-labelledby="ink-slip" inert><i class="rod first" aria-hidden="true"></i><div class="paper"><div class="roll" data-scroll tabindex="0" role="group" aria-labelledby="ink-slip"></div></div><i class="rod second" aria-hidden="true"></i><button type="button" class="close">${words.close}</button></section>
+    <section class="again" inert><button type="button" class="more">${words.scroll}</button></section>
+    <section class="slip" aria-labelledby="ink-slip" inert><i class="rod first" aria-hidden="true"></i><div class="paper"><div class="roll" data-scroll tabindex="0" role="group" aria-labelledby="ink-slip"></div></div><i class="rod second" aria-hidden="true"></i><button type="button" class="close">${words.close}</button><button type="button" class="close look" hidden>${words.forest}</button></section>
     <nav class="day" aria-label="${cover.list}" inert><i class="sun" aria-hidden="true"></i><ol>${LIST.map((p, i) => `<li><a href="#${p.id}"><b>${esc(p.name)}</b><small>${esc(p.hourly ?? p.clock)}</small></a></li>`).join('')}</ol></nav>
     <p class="said" role="status"></p></div>`);
   const $ = s => root.querySelector(s), top = $('.top'), front = $('.cover'), view = $('.view'), slip = $('.slip'), roll = $('.roll'), nav = $('.day'), sun = $('.day .sun'), hint = $('.hint'), more = $('.more'), name = $('#ink-name'), strings = $('.strings');
   root.insertAdjacentHTML('beforeend', FILTERS); E.ui.append(root); wire(roll); $('.hint span').textContent = matchMedia('(pointer: coarse)').matches ? cover.touch : cover.hint;
 
   // Two views lie beside the line of the day: the bridge as a piano, and Chinatown at New Year. They have no address of their own.
-  const ASIDE = {bridge: [words.play, words.strings, COVER], chinatown: [words.town, words.dragon, COLOURS.night]};
+  const ASIDE = {bridge: [words.play, words.strings, COVER], chinatown: [words.town, words.dragon, COLOURS.newyear]};
   // where: opening, away, cover, place, end, bridge or chinatown. open: the slip is unrolled (at the end it always is).
-  let where = 'opening', at = -1, open = false, look = null, seen = NaN, asked = false, byKey = false, byHistory = null, last = -1, filled = '', sound = false, sunX = '', lineW = 0;
+  let where = 'opening', at = -1, open = false, look = null, seen = NaN, asked = false, byKey = false, byHistory = null, last = -1, filled = '', sound = false, sunX = '', lineW = 0, wood = false; // wood: the seal has planted its forest, and the last scroll may be rolled up to show it
+  const again = $('.again'), look_ = $('.look');
   const key = () => location.hash.slice(1).replace('project/', ''), known = k => index(k) >= 0 || k === 'about';
   const here = () => ASIDE[where] || where === 'away' ? null : where === 'place' ? LIST[at].id : where === 'end' ? 'about' : '';
   const say = t => { $('.said').textContent = t; };
@@ -121,7 +123,7 @@ export async function create(E){
   const set = (el, on) => { if (el.inert === on) el.inert = !on; el.classList.toggle('on', on); };
   function render(){
     const ready = where !== 'opening'; root.dataset.view = where; root.dataset.slip = open ? 'open' : '';
-    set(top, ready); set(nav, ready); set(front, where === 'cover'); set(strings, !!ASIDE[where]); root.dataset.name = E.parts?.opening?.title ? 'painted' : ''; hint.classList.toggle('on', where === 'cover'); set(view, where === 'place' && !open); set(slip, open); more.setAttribute('aria-expanded', open);
+    set(top, ready); set(nav, ready); set(front, where === 'cover'); set(strings, !!ASIDE[where]); root.dataset.name = E.parts?.opening?.title ? 'painted' : ''; hint.classList.toggle('on', where === 'cover'); set(view, where === 'place' && !open); set(slip, open); set(again, where === 'end' && wood && !open); look_.hidden = !wood; more.setAttribute('aria-expanded', open);
     const now = here(); for (const a of root.querySelectorAll('.day a, .top a')) a.hash.slice(1) === now && ready && now !== null ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
   }
   function tint(i, c = i < 0 ? COVER : LOOKS[i]){ if (look !== c) { look = c; paint(root, c); E.ui.style.setProperty('--note', c.mist); E.ui.style.setProperty('--note-ink', c.text); } }
@@ -139,7 +141,7 @@ export async function create(E){
   // ---- Travelling ----
   const go = k => { const i = index(k); E.emit('go', i >= 0 ? {place: i} : {view: k === 'about' ? 'end' : 'cover'}); };
   function arrive(next, i = -1){
-    const from = where, push = from !== 'opening' && (asked || from === 'cover' || from === 'end' || (from === 'away' && !key())), reread = next === 'place' && (from === 'opening' || byHistory === LIST[i].id) && !!history.state?.slip && key() === LIST[i].id; asked = false; where = next; at = i; last = next === 'place' ? i : next === 'end' ? 'end' : -1;
+    const from = where, push = from !== 'opening' && (asked || from === 'cover' || from === 'end' || (from === 'away' && !key())), reread = next === 'place' && (from === 'opening' || byHistory === LIST[i].id) && !!history.state?.slip && key() === LIST[i].id; asked = wood = false; where = next; at = i; last = next === 'place' ? i : next === 'end' ? 'end' : -1;
     if (next === 'place') { inscribe(i); tint(i); } else if (next === 'cover') tint(-1); else if (next === 'end') tint(-1, FINAL);
     if (next !== 'end') rollUp(); address(here(), push, reread); if (next === 'end') unroll('about'); render();
     if (next === 'place') say(`${LIST[i].name}. ${LIST[i].when ?? LIST[i].clock + ', ' + LIST[i].place}.`); else if (next === 'end') say(words.about);
@@ -158,6 +160,7 @@ export async function create(E){
 
   root.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const k = a.hash.slice(1);
+    if (k === 'about' && where === 'end' && !open) return unroll(k);
     if (k === here() && where !== 'away') return; byKey = e.detail === 0; go(k);
   });
   more.addEventListener('click', () => { history.pushState({slip: 1}, '', '#' + LIST[at].id); unroll(LIST[at].id); $('#ink-slip').focus({preventScroll: true}); });
@@ -165,13 +168,17 @@ export async function create(E){
   for (const b of root.querySelectorAll('.play')) b.addEventListener('click', e => { if (where === b.dataset.go) return; byKey = e.detail === 0; E.emit('go', {view: b.dataset.go}); });
   $('.back').addEventListener('click', e => { byKey = e.detail === 0; E.emit('go', last === 'end' ? {view: 'end'} : last >= 0 ? {place: last} : {view: 'cover'}); });
   $('.close').addEventListener('click', close);
+  // The forest grows over the whole picture, so the last scroll makes room for it.
+  E.on('tree', () => { if (where !== 'end') return; wood = true; rollUp(); render(); say(words.scroll); });
+  look_.addEventListener('click', () => { rollUp(); again.firstElementChild.focus({preventScroll: true}); });
+  again.firstElementChild.addEventListener('click', () => { unroll('about'); $('#ink-slip').focus({preventScroll: true}); });
   $('.sound').addEventListener('click', () => E.emit('sound', !sound));
   addEventListener('popstate', () => {
     const k = key(); if (k && !known(k)) return;
     if (k === here()) { if (where === 'place') { if (history.state?.slip) unroll(k); else if (open) { rollUp(); more.focus({preventScroll: true}); } } return; }
     byHistory = k; go(k);
   });
-  addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (open) { e.preventDefault(); close(); } else if (ASIDE[where]) { e.preventDefault(); $('.back').click(); } });
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (open) { e.preventDefault(); close(); } else if (ASIDE[where]) { e.preventDefault(); $('.back').click(); } else if (where === 'end' && wood) { e.preventDefault(); again.firstElementChild.click(); } });
   // The wheel, the arrow keys and the finger read the slip; they do not move the sun.
   const side = () => roll.scrollWidth > roll.clientWidth + 2 && roll.scrollHeight <= roll.clientHeight + 2 || slip.classList.contains('end');
   roll.addEventListener('wheel', e => { e.stopPropagation(); if (side() && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); roll.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 18 : 1); } }, {passive: false});

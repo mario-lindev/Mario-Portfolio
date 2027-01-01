@@ -92,3 +92,9 @@
   .slip .album {margin: 12px 4px}
 }
 @media (prefers-reduced-motion: reduce) {.slip .line, .slip .seal {animation: none !important} .last-scroll .pressed, .last-scroll .find .links .line {transition: none}}
+
+/* After the seal has planted its forest: the way back to the last scroll, and from the scroll to the forest */
+.again {position: absolute; left: clamp(12px, 3.4vw, 54px); top: 92px; opacity: 0; transition: opacity .4s ease} .again.on {opacity: 1; transition-delay: .5s}
+.ink-words .slip.end .close.look {right: 84px} .ink-words .slip .look[hidden] {display: none}
+@media (max-width: 759px) and (max-aspect-ratio: 13/10) {.again {left: 18px; top: auto; bottom: max(16px, env(safe-area-inset-bottom))} .ink-words .slip.end .close.look {right: 78px}}
+@media (max-height: 480px) {.again {top: 62px} .strings {bottom: 60px; font-size: 16px; gap: 14px} .strings .mist {inset: -14px -40px} .ink-words .strings .more {min-height: 44px; padding: 0 16px} .ink-words .slip.end .close.look {right: 96px !important}}

@@ -81,6 +81,8 @@ export function createSound(E){
     drop(){ if (can()) { tone('sine', 520, 980, .1, .002, .07); hiss('bandpass', 1500, .8, .05, .004, .12); } }, nip(){ if (can()) tone('triangle', 1500, 700, .07, .001, .035); },
     splash(near = 1){ if (can()) { hiss('bandpass', 900, .6, .4 * near, .01, .35); hiss('bandpass', 2100, .6, .16 * near, .03, .6); } },
     drop(){ if (can()) { tone('sine', 520, 1300, .05, .004, .09); tone('sine', 520, 1300, .04, .004, .1, wet); } },
+    // A string of firecrackers.
+    crackle(){ if (can()) for (let i = 0; i < 34; i++) setTimeout(() => { if (can()) hiss('bandpass', 1400 + Math.random() * 2600, .8, (.05 + .09 * Math.random()) * (1 - i / 44), .001, .035); }, 120 + i * 62 + Math.random() * 45); },
     // A drum and small cymbals for the dragon.
     drum(v = 1){ if (can()) { tone('sine', 150, 62, .4 * v, .002, .22); tone('sine', 290, 180, .16 * v, .001, .09); tone('sine', 150, 62, .2 * v, .002, .3, wet); hiss('lowpass', 1500, .5, .14 * v, .001, .06); } },
     cymbal(v = 1){ if (can()) { hiss('highpass', 5200, .6, .05 * v, .002, .22); hiss('bandpass', 3300, 5, .04 * v, .002, .3, wet); } },
